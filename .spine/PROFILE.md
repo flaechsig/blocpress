@@ -7,6 +7,7 @@ sources:
   - OpenDocument (ODF) 1.3 — style:master-page (style:header, style:footer, -left, -first)
   - OpenDocument (ODF) 1.3 — text:condition
   - OpenDocument (ODF) 1.3 — text:section-source
+model: "1.0"
 ---
 
 # Profil
