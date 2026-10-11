@@ -1,0 +1,7 @@
+# What acceptance adds to the hub and where it writes (hub ADR-0034, ADR-0036; ADR-0020).
+# Delivered as .spine/spokes/acceptance.yaml.
+name: acceptance
+model: ">=1.0, <2.0"
+writes:
+  fields: {story: [status]}
+  status: {story: [validated]}
