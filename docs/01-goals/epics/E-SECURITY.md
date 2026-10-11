@@ -5,7 +5,7 @@ title: Sicherheit
 
 ## E-SECURITY — Sicherheit
 
-Maßnahmen aus Security-Tests (secspine): Schwachstellen in Konfiguration, Abhängigkeiten,
+Maßnahmen aus Security-Tests (security): Schwachstellen in Konfiguration, Abhängigkeiten,
 Images und Pipeline, die ein Test bestätigt hat. Jede Story nennt in `addresses` das Risiko
 (`SEC-NNNN` oder `R-NNNN`) in [Kapitel 11](../../11-risks/README.md), an dem sie arbeitet.
 

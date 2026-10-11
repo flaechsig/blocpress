@@ -1,7 +1,7 @@
 # Risiken und technische Schulden
 
 Je Risiko, Sicherheitsrisiko (`SEC-`) und technischer Schuld (`TD-`) eine Datei; die Übersicht
-unten erzeugt docspine. Welche Story an einem Eintrag arbeitet, steht in der Story (`addresses`)
+unten erzeugt spine. Welche Story an einem Eintrag arbeitet, steht in der Story (`addresses`)
 und wird am Eintrag angezeigt.
 
 _(confidence: verified — blocpress-core/…/LibreOfficeProcessor.java (`soffice` aus dem

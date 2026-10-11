@@ -1,5 +1,5 @@
 #!/bin/sh
-# One run against an environment (accspine, integration robot-browser).
+# One run against an environment (acceptance, integration robot-browser).
 #   acceptance/lauf.sh <environment> <version> <output> [robot options]
 set -u
 ENV="$1"; VERSION="$2"; OUT="$3"; shift 3

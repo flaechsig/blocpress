@@ -16,6 +16,6 @@
 /docs/.obsidian/
 /security-review/
 
-# Akzeptanztests (accspine): virtuelle Umgebung von Robot Framework
+# Akzeptanztests (acceptance): virtuelle Umgebung von Robot Framework
 .venv-acceptance/
 __pycache__/

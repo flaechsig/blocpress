@@ -253,7 +253,7 @@ Läuft bei jedem Push auf `main` und `workbench-*` und bei Pull Requests gegen `
    installieren, mit 10 Minuten Zeitlimit.
 3. `mvn -B clean verify -pl blocpress-core,blocpress-render,blocpress-workbench,blocpress-studio`
    mit `TESTCONTAINERS_RYUK_DISABLED=true`.
-4. `python3 .docspine/docspine.pyz check` als Gate.
+4. `python3 .spine/spine.pyz check` als Gate.
 
 Die Integrationstests von render und studio sind per Voreinstellung aus (`skipITs=true` in
 ihren POMs) und laufen in CI nicht; das Modul `blocpress-e2e` läuft nur im Release.
@@ -273,7 +273,7 @@ verfolgt ihn mit `gh run watch`.
 ```mermaid
 flowchart TD
     V["Version setzen"] --> B["Build und Tests"]
-    B --> D["docspine check"]
+    B --> D["spine check"]
     D --> N["Native Binaries"]
     N --> E["E2E-Gate"]
     E --> H["Docker Hub"]
@@ -287,7 +287,7 @@ flowchart TD
 | Schritt | Aktion |
 |---|---|
 | Version setzen | `mvn versions:set -DnewVersion=X.Y.Z`, Version der Website in `site/index.html` anpassen, lokal committen |
-| Build und Tests | wie CI: LibreOffice installieren, `mvn -B clean verify` für core, render, workbench, studio, dann `docspine check` |
+| Build und Tests | wie CI: LibreOffice installieren, `mvn -B clean verify` für core, render, workbench, studio, dann `spine check` |
 | Native Binaries | `mvn clean package -Dnative -pl blocpress-studio,blocpress-render,blocpress-workbench --also-make -DskipTests`, gebaut im Container |
 | E2E-Gate | Quickstart-Image aus `docker/studio/Dockerfile.native` lokal bauen, `mvn -B verify -pl blocpress-e2e -De2e.skip=false -Dstudio.image=…` dagegen |
 | Docker Hub | Quickstart-Image und die nativen Images von render, workbench und studio bauen und pushen, je `:X.Y.Z` und `:latest`; Beschreibung von `flaechsig/blocpress-studio-quickstart` aus `docker/README.quickstart.md`, von `flaechsig/blocpress-render` aus `docker/README.md` |
@@ -297,7 +297,7 @@ flowchart TD
 | Nächste Version | `mvn versions:set -DnewVersion=<next>-SNAPSHOT` auf `main` committen und pushen |
 | GitHub Release | Abschnitt `## [X.Y.Z]` aus `CHANGELOG.md` als Text, Release `blocpress vX.Y.Z` |
 
-**Gates.** Tests, `docspine check`, nativer Build und E2E-Suite laufen vor allem, was sich
+**Gates.** Tests, `spine check`, nativer Build und E2E-Suite laufen vor allem, was sich
 nicht zurücknehmen lässt. Scheitert einer davon, ist nichts veröffentlicht und nichts
 gepusht; der Versions-Commit bleibt lokal im Runner. Danach veröffentlicht der Release zuerst,
 was sich zurücknehmen lässt (Images überschreiben, Tag löschen), und erst dann blocpress-core
@@ -325,8 +325,8 @@ _(confidence: verified — docker/README.md, docker/README.quickstart.md, releas
 „Docker Hub README …“)_
 
 Gegenüber dem Altbestand korrigiert: CI testet alle vier Module mit LibreOffice und endet mit
-`docspine check`, statt nur core und workbench. Im Release kommen der native Build, das
-E2E-Gate, `docspine check` und die drei Einzel-Images hinzu. Die Website liegt in
+`spine check`, statt nur core und workbench. Im Release kommen der native Build, das
+E2E-Gate, `spine check` und die drei Einzel-Images hinzu. Die Website liegt in
 `site/index.html`, nicht in `docs/index.html`; der Docker-Hub-Text kommt aus
 `docker/README.md`, nicht aus `docs/dockerhub.md`.
 
