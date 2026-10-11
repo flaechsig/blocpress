@@ -4,6 +4,47 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.23
+
+- **Acceptance criteria with IDs** (standard 3.3, ADR-0031, replaces ADR-0030). The section
+  is now `## Acceptance criteria` (German `## Akzeptanzkriterien`), and every acceptance
+  criterion starts with its ID: `- AC-1: … (REQ-0040)`, or `- AC-2: UNKNOWN — open
+  question: …`. New error 20: an acceptance criterion without ID, or an ID twice in the
+  story. When the content of an acceptance criterion changes, it gets a new ID.
+  Acceptance tests name the criterion they test (`US-0012 AC-3: …`, or `"criterion"` in
+  `req-results.json`); error 10 reports a criterion the story does not have, so a test of a
+  changed criterion stands out. **After the update, call `/docspine-update`:** it renames
+  the section and numbers the existing items.
+- **`addresses` means "needed to close the risk"** (standard 3.8, ADR-0032). A story that
+  only touches, prepares or goes beyond a risk does not name it. The overview of chapter 11
+  now shows the status of every story; run `render`. `docspine-update` lists risks whose
+  stories should be reviewed.
+- **Age of the version hint.** When `version` answers from its cache, it says when it last
+  checked. The skills use `--now` when the person asks explicitly for a newer version.
+
+## 0.22
+
+- **Requirements name their decision** (standard 3.4, 3.5, ADR-0027). A requirement that
+  follows from an ADR names it in the new field `decisions`; the ADR shows these
+  requirements in a generated region. The ADR field `requires` is no longer used and is
+  reported as error 1. New error 18: a requirement is `planned` or `implemented` although
+  an ADR in its `decisions` is `proposed` or `rejected`. New error 19: an ADR supersedes
+  an ADR that is not in force. **After the update, call `/docspine-update`:** it moves
+  `requires` into `decisions` and lists requirements that mention an ADR only in their
+  text. The context region of requirements now says "follows from" instead of "required
+  by"; run `render`.
+- **Acceptance as completeness probe** (standard 3.3, ADR-0030). A story may list its
+  acceptance under `## Acceptance` (in the project language, e.g. `## Akzeptanz`): one
+  observable result per item, in the words of whoever asked for it. Every item names its
+  requirement or starts with `UNKNOWN`; new error 17 reports an item with neither, error 3
+  a requirement that does not exist. Stories without the section are not affected.
+  `docspine-require` writes the acceptance from the user's view before it drafts
+  requirements.
+- **Acceptance tests** (standard 8.1). A test case that names a story (`US-NNNN`) counts
+  only for that story, never for a requirement in the same name, and is not part of the
+  gate. `req-results.json` accepts entries with `"story"` instead of `"req"`. Error 10 also
+  reports results for stories that do not exist.
+
 ## 0.21
 
 - **Risks, security risks and technical debt with IDs** (standard 3.8, ADR-0029). Chapter 11
