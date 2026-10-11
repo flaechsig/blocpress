@@ -22,7 +22,7 @@ jobs:
           cache: maven
 
       # PDF/RTF-Konvertierung (REQ-0004): render-Tests brauchen soffice, und ohne
-      # LibreOffice wird core-TransformTest uebersprungen -> docspine-Prüfung rot.
+      # LibreOffice wird core-TransformTest uebersprungen -> spine-Prüfung rot.
       - name: Install LibreOffice (headless)
         # apt-Spiegel haengen gelegentlich (2026-10-02: >20 min) — lieber sauber abbrechen
         timeout-minutes: 10
@@ -32,12 +32,12 @@ jobs:
 
       # Unit- + Integrationstests aller Module ausser e2e (braucht das gebaute
       # Quickstart-Image). render/studio-ITs sind per Default aus (skipITs=true).
-      # Danach prueft docspine Doku und Testberichte aller Module.
+      # Danach prueft spine Doku und Testberichte aller Module.
       - name: Build and test
         run: mvn -B clean verify -pl blocpress-core,blocpress-render,blocpress-workbench,blocpress-studio
         env:
           # Testcontainers needs Docker socket
           TESTCONTAINERS_RYUK_DISABLED: "true"
 
-      - name: docspine check
-        run: python3 .docspine/docspine.pyz check
+      - name: spine check
+        run: python3 .spine/spine.pyz check

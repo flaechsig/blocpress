@@ -61,7 +61,7 @@
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                     </systemPropertyVariables>
                     <argLine>${surefireArgLine}</argLine>
-                    <!-- docspine: Anzeigenamen mit der Requirement-ID kommen in die Testberichte -->
+                    <!-- spine: Anzeigenamen mit der Requirement-ID kommen in die Testberichte -->
                     <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
                         <usePhrasedTestCaseClassName>true</usePhrasedTestCaseClassName>
                         <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
@@ -224,7 +224,7 @@
         </plugins>
         <pluginManagement>
             <plugins>
-                <!-- docspine: auch die Integrationstests schreiben die Anzeigenamen mit der Requirement-ID -->
+                <!-- spine: auch die Integrationstests schreiben die Anzeigenamen mit der Requirement-ID -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-failsafe-plugin</artifactId>
