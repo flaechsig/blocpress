@@ -24,6 +24,39 @@ Die Tests tragen die Requirement-ID im `@DisplayName`, zum Beispiel
 `@DisplayName("REQ-0001: …")`. `python3 .spine/spine.pyz check --without-tests`
 prüft die Dokumentation allein.
 
+<!-- generated:skills -->
+Für diese Aufgaben gibt es einen Skill von spine. Lade ihn, bevor du dafür Doku, Tests oder Code änderst, auch wenn die Person ihn nicht nennt.
+
+| Aufgabe | Skill |
+| --- | --- |
+| Doku eines neuen Projekts anlegen | `spine-init` |
+| Ein bestehendes Projekt mit Code oder Doku unter spine bringen | `spine-adopt` |
+| Ein Update von spine abschließen, nachdem die Installation erneut lief | `spine-update` |
+| Story, Akzeptanzkriterien oder Requirements anlegen, ändern oder zum Bau freigeben | `spine-spec-require` |
+| Eine Architekturentscheidung (ADR) festhalten, korrigieren oder ablösen | `spine-spec-decide` |
+| Prüfen, was eine Anforderung oder Änderung für die Architektur bedeutet | `spine-spec-impact` |
+| Eine Idee ausprobieren und messen, ohne etwas zuzusagen (Experiment) | `spine-spec-explore` |
+| Eine freigegebene Story bauen oder ihre Kriterien mit Tests belegen | `spine-build-code` |
+| Build und Tests an spine anbinden | `spine-build-connect` |
+| Fehler des Checks klären; prüfen, ob die Tests die Kriterien wirklich belegen | `spine-build-prove` |
+| Einen Security-Test der eigenen Anwendung ganz durchlaufen | `spine-sec-run` |
+| Die Angriffsfläche erfassen | `spine-sec-enum` |
+| Die Scanner gegen die eigene Anwendung laufen lassen | `spine-sec-scan` |
+| Einen Befund-Kandidaten bestätigen oder verwerfen | `spine-sec-verify` |
+| Neue Ergebnisse der Scanner sichten | `spine-sec-triage` |
+| Den Security-Bericht erstellen | `spine-sec-report` |
+| Abnahmetests aus den Akzeptanzkriterien ableiten | `spine-accept-derive` |
+| Einen Abnahmetest durch Personen begleiten | `spine-accept-guide` |
+| Rote Ergebnisse eines Abnahmelaufs einordnen | `spine-accept-triage` |
+| Befunde aus Abnahmeläufen in die Doku übernehmen | `spine-accept-transfer` |
+
+**Branch.** Ändere auf dem Hauptzweig nichts. Lege vor der ersten Änderung an Doku, Tests oder Code einen eigenen Branch an, auch ohne Skill.
+
+**Journal.** Musst du mitten in der Arbeit im Standard (`.spine/STANDARD.md`), in der Arbeitsweise oder in einem Skill nachlesen, weil dir eine Regel fehlte, halte es fest:
+`python3 .spine/spine.pyz journal read "<Auslöser>" "<was du nachgelesen hast>" "<was bis dahin anders lief>"`. Sagt dir die Person, wie du allgemein arbeiten sollst (nicht, was du gerade tun sollst), halte die Anweisung sinngemäß fest, ohne Namen, IDs, Pfade oder Zitate aus dem Projekt:
+`python3 .spine/spine.pyz journal instruction "<Anweisung>"`.
+<!-- /generated -->
+
 ## Bauen und testen
 
 ```
