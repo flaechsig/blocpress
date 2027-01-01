@@ -87,7 +87,7 @@ Status: 🟡 in Arbeit
 | [US-0005](stories/US-0005.md) | Freigegebene Vorlage per Name rendern (versioniert) | ✅ verifiziert |
 | [US-0006](stories/US-0006.md) | Asynchron rendern über eine Job-Queue | ✅ verifiziert |
 | [US-0007](stories/US-0007.md) | Render-API optional per JWT absichern | ⛔ abgelöst |
-| [US-0038](stories/US-0038.md) | Fehlerpfade und Dashboard von render testen | ⚪ offen |
+| [US-0038](stories/US-0038.md) | Fehlerpfade und Dashboard von render testen | 🔵 freigegeben |
 | [US-0041](stories/US-0041.md) | Abgelaufene und ausgemusterte Vorlagen sofort sperren | 🏁 validiert |
 | [US-0045](stories/US-0045.md) | Asynchrone Aufträge und Dashboard robust machen | ⚪ offen |
 | [US-0065](stories/US-0065.md) | render ohne Datenbank als Engine betreiben | 🏁 validiert |
