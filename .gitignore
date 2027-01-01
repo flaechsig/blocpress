@@ -19,3 +19,4 @@
 # Akzeptanztests (acceptance): virtuelle Umgebung von Robot Framework
 .venv-acceptance/
 __pycache__/
+.worktree/
