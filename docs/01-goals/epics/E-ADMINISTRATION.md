@@ -26,3 +26,13 @@ blocpress brächte keinen Mehrwert. Noch nicht begonnen.
 - [US-0044](../stories/US-0044.md) — Absicherung durchgängig
 - [US-0068](../stories/US-0068.md) — Nachvollziehen, wer in Produktion gebracht hat
 <!-- /generated -->
+
+## Requirements
+
+<!-- generated:requirements -->
+| REQ | Statement | Status |
+|---|---|---|
+| [REQ-0058](../requirements/REQ-0058.md) | WHEN the workbench sends a template to the render service for a preview or a regression test, the workbench shall forward the Authorization header of the triggering request unchanged. | umgesetzt |
+| [REQ-0059](../requirements/REQ-0059.md) | WHEN a user requests a preview or a regression test in the workbench interface, the interface shall send the user's token with the request. | umgesetzt |
+| [REQ-0080](../requirements/REQ-0080.md) | WHEN the render service imports a template, the render service shall store the subject of the verified token and the time with the production template, never values from the request body. | vorgeschlagen |
+<!-- /generated -->

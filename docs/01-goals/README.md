@@ -3,12 +3,6 @@ Kapitel 1 des Dokuments: warum es blocpress gibt ([Vision](vision.md)) und was e
 soll, heruntergebrochen in Epics, Stories und Requirements.
 
 <!-- generated:status -->
-| | Anzahl |
-|---|---|
-| Stories | ⚪ offen 16 · ✅ verifiziert 53 · ⛔ abgelöst 5 |
-| Requirements | vorgeschlagen 33 · umgesetzt 69 · abgelöst 11 |
-| [Entscheidungen](../09-decisions/) | angenommen 19 · abgelöst 4 |
-
 ## [E-ADMINISTRATION](epics/E-ADMINISTRATION.md) — Rollen und Audit (über den Identity-Provider)
 
 Status: 🟡 in Arbeit

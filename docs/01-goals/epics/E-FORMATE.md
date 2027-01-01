@@ -19,3 +19,11 @@ und damit schnell testbar bleibt.
 <!-- generated:stories -->
 - [US-0003](../stories/US-0003.md) — Dokument als PDF/RTF ausgeben
 <!-- /generated -->
+
+## Requirements
+
+<!-- generated:requirements -->
+| REQ | Statement | Status |
+|---|---|---|
+| [REQ-0012](../requirements/REQ-0012.md) | WHERE PDF or RTF output is requested, the render engine shall convert the merged document to that format with a headless LibreOffice process provided by the core library. | umgesetzt |
+<!-- /generated -->
