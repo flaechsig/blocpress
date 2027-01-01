@@ -157,8 +157,6 @@ Status: 🟡 in Arbeit
 ## Offene Fragen
 
 - [01-goals/epics/E-WORKBENCH.md](epics/E-WORKBENCH.md): UNKNOWN — offene Frage: Die Stories dieses Epics und von E-PERSISTENZ sind über Tests belegt, haben aber keine Requirements. Sollen sie wie E-FREIGABE Requirements bekommen? Dafür bekämen die Tests einen Anzeigenamen mit der Requirement-ID.
-- [01-goals/stories/US-0017.md](stories/US-0017.md): AC-3: UNKNOWN — offene Frage: Welches Requirement fordert, dass die Workbench eine Vorlage nach erfolgreicher Freigabe als freigegeben anzeigt? REQ-0014 sagt nur, dass übertragen wird, REQ-0040 regelt nur die Gültigkeit.
-- [01-goals/stories/US-0017.md](stories/US-0017.md): AC-6: UNKNOWN — offene Frage: Welches Requirement fordert, dass render die Vorlage nach einer gescheiterten Freigabe auch später nicht unter ihrem Namen erzeugt? REQ-0015 sagt nur, dass die Freigabe abgelehnt wird und die Vorlage eingereicht bleibt.
 - [01-goals/stories/US-0040.md](stories/US-0040.md): UNKNOWN — offene Frage: Über welchen Weg soll gemeldet werden (E-Mail, Webhook, Anzeige in der Workbench), und an wen?
 - [03-context.md](../03-context.md): UNKNOWN — offene Frage: Lädt render zur Laufzeit Textbausteine über die WebDAV-Adresse der Workbench nach, wenn eine freigegebene Vorlage auf sie verweist? Der Altbestand sagt ja; im Code löst blocpress-core ohne gesetzte System-Property blocpress.mode den Verweis (xlink:href) aus der Vorlage selbst auf, die Abhängigkeit render → workbench entstünde also nur über den Inhalt der Vorlage.
 - [03-context.md](../03-context.md): UNKNOWN — offene Frage: Wie kommt ein Benutzer in einer produktiven Installation an sein Token? Das Studio kennt nur das Eingabefeld, keinen Anmeldeablauf gegen den Identity-Provider.
