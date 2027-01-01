@@ -1,0 +1,11 @@
+# What security adds to the hub and where it writes (hub ADR-0034, ADR-0036; ADR-0011).
+# Delivered as .spine/spokes/security.yaml.
+name: security
+model: ">=1.0, <2.0"
+prefixes: {risk: [SEC]}
+fields: {risk: [publish]}
+values: {risk.severity: [info]}
+writes:
+  create: {risk: [SEC]}
+  fields: {risk: [status, supersedes, superseded_by, publish, source]}
+  status: {risk: [open, superseded]}

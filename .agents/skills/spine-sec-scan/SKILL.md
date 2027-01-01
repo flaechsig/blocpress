@@ -61,8 +61,9 @@ production paths from test/dev/codegen.
 1. Raw output **always** to `logs/`, unchanged.
 2. Review the scanner hits: merge duplicates and obvious false positives.
    Do not turn every scanner entry into a finding — that is noise.
-3. For each real, distinct suspicion:
-   `python3 .spine/security/security.py new F-NN "<title>"`, then fill in the front matter
+3. For each real, distinct suspicion: take its number from
+   `python3 .spine/security/security.py next-id`, then
+   `python3 .spine/security/security.py new F-NN "<title>"` with that number, then fill in the front matter
    (`status: candidate`, `severity`, `target`, `source: <scanner>`, `evidence: [logs/…]`,
    `cwe`/`owasp` if known) and write the section `## What`. Reproduction/Impact/Remedy
    are left for `spine-sec-verify`. The section headings follow the project language
@@ -73,4 +74,6 @@ production paths from test/dev/codegen.
 
 - Scanners against production only with approval and gently (Baseline, no active attack scan).
 - Hits are suspicions, not truth. Confirmation happens in phase 4 (`spine-sec-verify`).
-- Take the next free `F-` number; `check` reports duplicates.
+- Take every new `F-` number from `security.py next-id`, never by reading `security-review/`:
+  it also counts numbers on other branches and in other working trees, where parallel sessions
+  reserve them (METHOD 2.7). `check` reports duplicates.

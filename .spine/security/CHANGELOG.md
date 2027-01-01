@@ -3,6 +3,14 @@
 What changed in what security delivers to projects. The newest version comes first; entries
 up to 0.10 are in German.
 
+## From spine 0.26 on
+
+- **Delivered with spine** (hub ADR-0044). security comes with the one installation of spine,
+  in `.spine/security/`, at the version of spine. A project uses it once `security` is named
+  under `modules` in `.spine/PROFILE.md`; `python3 .spine/spine.pyz modules` then sets up the
+  skills `spine-sec-*`, the manifest and the `.gitignore` of `logs/` and `certs/`. Later
+  changes are listed in the changelog of spine.
+
 ## 0.11
 
 - **A command line that does nothing unexpected** (REQ-0011, REQ-0012). `security.py pre-push`

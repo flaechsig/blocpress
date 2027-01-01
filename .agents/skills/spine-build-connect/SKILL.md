@@ -47,6 +47,12 @@ you make it; the person approves. Talk to the person in the project language
   uses is an architecture decision. An accepted ADR with the field `integration` decides
   which integration applies; what you detect in the repository only proposes one. Without
   such an ADR, you propose it and configure nothing until the person has accepted it.
+- **Commits carry the trailer.** Each commit of your changes ends its message with the line
+  `Spoke: implementation`, so that the check verifies it against the write scope of
+  implementation (STANDARD 11): you may create an ADR on `proposed` and set released
+  requirements to `implemented`, but not change the text of a requirement, an acceptance
+  criterion or an ADR that exists. What is the person's decision (setting an ADR to
+  `accepted`, releasing a requirement) is committed on its own, without the trailer.
 
 ## Newer version
 
@@ -98,7 +104,8 @@ candidate. If several candidates match, or if no build exists and nothing names 
 chain, ask which one applies.
 
 **Without an accepted ADR**, the plan of this run is only the decision: show the ADR and
-the constraint below (points 5 and 6), write them after approval, and stop. The test
+the constraint below (points 5 and 6), write them after approval, commit them as in step 5,
+and stop. The test
 strategy (point 5a) can be written in the same run. Setting the
 ADR to `accepted` is the person's decision, asked for on its own; the configuration
 (points 0 to 4 and 7) follows in a run after that, or in this run once the person has
@@ -123,7 +130,9 @@ explanation:
 3. **Profile** — nothing to do, the check finds the reports itself. Set `test_reports`
    only if the search must be limited (STANDARD 8.1).
 4. **AGENTS.md** — the workflow in this order: `python3 .spine/spine.pyz render`,
-   then the integration's `test_command`.
+   then the integration's `test_command`, then `python3 .spine/spine.pyz render --complete`,
+   which brings the columns Gate and Acceptance up to the complete run (STANDARD 11). After
+   running only some tests, plain `render` leaves proven cells as they are.
 5. **Constraints** — in `docs/02-constraints.md`, the language, build tool and test
    framework of the integration as a constraint of the project, and the prerequisites from
    `requires` that are new for it.
@@ -134,6 +143,18 @@ explanation:
    that start the whole application and drive its user interface, JUnit in the build"), and
    which levels count in the gate. Acceptance never counts in the gate; if the project has no
    acceptance level yet, say so. The level depends on what a test tests, not on the tool.
+   Name the boundary of the system, the way a person meets it (the user interface, the command
+   line, the public interface of a library or service): a system test drives it.
+5b. **Test levels in the profile** — the same levels for the checker (STANDARD 2.3, 8.1):
+   `test_levels` in `.spine/PROFILE.md`, a map from level to patterns on the name of a test
+   (the class name in a JUnit report, the field `test` in `req-results.json`), read from the
+   existing tests, for example `system: ["*.ui.*WindowTest"]`, `integration: ["*.store.*Test"]`.
+   Every test the strategy calls a system test must match a `system` pattern; check it against
+   the tests that exist. A project that writes `req-results.json` itself needs no levels in its
+   test script; a `level` written at a result wins over the pattern. An acceptance criterion
+   counts as proven only with a passing system test (STANDARD 3.3); if the project has none
+   yet, say so and name the stories this affects. Lower `criterion_level` only if the person agrees, with the reason among the
+   deviations of the profile.
 6. **Decision** — only if no accepted ADR names the integration: an ADR with
    `status: proposed` and the field `integration: <name>` that names language, build tool
    and test framework, why they apply, and the rejected alternative, running the check by
@@ -166,9 +187,19 @@ its cause; fix what this run changed, and ask about anything else.
 Report which requirements are now proven by test results, and which still need a test or
 a proof by hand.
 
-## Step 5 — Close
+## Step 5 — Commit and close
 
-Summarise the changes and suggest reviewing them with `git status` and committing them.
+Once the check reports `OK`, commit the changes on the work branch, the message ending with
+the trailer after an empty line:
+
+```
+build: <tool chain> an spine angebunden
+
+Spoke: implementation
+```
+
+Run the check once more after the commit; it now verifies the commit against the write scope
+of implementation. Summarise the changes and the commit.
 
 ## No matching integration
 

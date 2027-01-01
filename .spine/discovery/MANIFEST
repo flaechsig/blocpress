@@ -1,0 +1,4 @@
+.spine/discovery/MANIFEST
+.spine/discovery/discovery.py
+.spine/discovery/skills/spine-discover/SKILL.md
+.spine/discovery/spoke.yaml

@@ -8,6 +8,8 @@ Commands:
   render           build security-review/report.md again from the findings
   list             overview: ID, severity, status, title
   new <ID> "title" create a finding from the template
+  next-id [F|BB]   print the next free finding number, counting other local branches and the
+                   other working trees of the repository, committed or not (US-0022)
   version          show the installed version and check for updates
   pre-push         refuse a push whose state contains an open SEC risk (ADR-0009);
                    meant as a Git hook, which passes name and URL of the remote;
@@ -32,14 +34,10 @@ FINDINGS_DIR = os.path.join(ROOT, "security-review")
 TEMPLATE = os.path.join(HERE, "finding-template.md")
 REPORT = os.path.join(ROOT, "security-review", "report.md")
 STANDARD = os.path.join(HERE, "STANDARD.md")
-# where the download security lives (hub ADR-0039, REQ-0006); everything else derives from these
-REPOSITORY = "flaechsig/spine"
-BRANCH = "dist-security"
-TAG = "security/v"
-REMOTE_VERSION_URL = f"https://raw.githubusercontent.com/{REPOSITORY}/{BRANCH}/.spine/security/STANDARD.md"
-INSTALL = (f"curl -fsSL https://github.com/{REPOSITORY}/archive/refs/heads/{BRANCH}.tar.gz"
-           " | tar -xz --strip-components=1")
-VERSION_RE = re.compile(r"<!--\s*(?:security|secspine)\s+(\S+)")
+# security is delivered with spine, hub and all spokes in one branch (hub ADR-0044, REQ-0013):
+# its address and version come from the one place of spine, the module `version` of the checker,
+# installed as .spine/spine.pyz (in the repository of spine: hub/cli)
+SPINE_CHECKER = [os.path.join(ROOT, ".spine", "spine.pyz"), os.path.join(ROOT, "hub", "cli")]
 
 STATUSES = ["candidate", "confirmed", "dismissed", "fixed", "verified"]
 SEVERITIES = ["info", "low", "medium", "high", "critical"]
@@ -341,44 +339,65 @@ def cmd_new(fid, title):
     return 0
 
 
-def _installed_version():
-    try:
-        with open(STANDARD, encoding="utf-8") as fh:
-            m = VERSION_RE.match(fh.readline())
-            return m.group(1) if m else None
-    except OSError:
-        return None
+# ---------- next-id ----------
+
+def _numbers_in(names, prefix):
+    pattern = re.compile(rf"^{prefix}-(\d{{2,4}})\.md$")
+    return [m.group(1) for m in (pattern.match(os.path.basename(n)) for n in names) if m]
 
 
-def _as_tuple(ver):
-    return tuple(int(p) if p.isdigit() else 0 for p in (ver or "").split("."))
+def used_numbers(prefix="F"):
+    """The numbers of a prefix in security-review/: here, on every local branch, and in every
+    other working tree of the repository, committed or not (US-0022)."""
+    folder = os.path.relpath(FINDINGS_DIR, ROOT)
+    names = os.listdir(FINDINGS_DIR) if os.path.isdir(FINDINGS_DIR) else []
+    sub = _git("rev-parse", "--show-prefix", check=False).strip()
+    for branch in _git("for-each-ref", "--format=%(refname:short)", "refs/heads", check=False).split():
+        names += _git("ls-tree", "--name-only", f"{branch}:{sub}{folder}", check=False).splitlines()
+    own = os.path.realpath(_git("rev-parse", "--show-toplevel", check=False).strip() or ROOT)
+    for line in _git("worktree", "list", "--porcelain", check=False).splitlines():
+        if line.startswith("worktree ") and os.path.realpath(line[9:]) != own:
+            other = os.path.join(line[9:], sub, folder)
+            if os.path.isdir(other):
+                names += os.listdir(other)
+    return _numbers_in(names, prefix)
 
 
-def _remote_version(timeout=5):
-    import urllib.request
-    with urllib.request.urlopen(REMOTE_VERSION_URL, timeout=timeout) as resp:
-        first = resp.read(200).decode("utf-8", "replace").splitlines()[0]
-    m = VERSION_RE.match(first)
-    return m.group(1) if m else None
+def cmd_next_id(prefix="F"):
+    if prefix not in ("F", "BB"):
+        print(f"Unknown prefix: {prefix}; permitted: F, BB")
+        return 2
+    used = used_numbers(prefix)
+    width = max([len(n) for n in used] + [2])
+    print(f"{prefix}-{max([int(n) for n in used], default=0) + 1:0{width}d}")
+    return 0
+
+
+def spine_version():
+    """The module `version` of spine's checker: the one place of the address (REQ-0013)."""
+    for path in SPINE_CHECKER:
+        if os.path.exists(path):
+            if path not in sys.path:
+                sys.path.insert(0, path)
+            from docspine import version
+            return version
+    return None
 
 
 def cmd_version():
-    installed = _installed_version()
-    print(f"security {installed or '(unknown)'} installed.")
+    """The version of spine, with which security is delivered, and whether a newer one exists."""
+    spine = spine_version()
+    if spine is None:
+        print("security comes with spine, but .spine/spine.pyz was not found; is spine installed here?")
+        return 0
+    from pathlib import Path
     try:
-        remote = _remote_version()
-    except Exception:
-        print("Could not check for updates (offline or not reachable).")
+        lines = spine.report(Path(ROOT))
+    except spine.VersionError as exc:
+        print(f"security comes with spine: {exc}")
         return 0
-    if not remote:
-        print("Could not check for updates: no version readable on the branch.")
-        return 0
-    if _as_tuple(remote) > _as_tuple(installed):
-        print(f"Newer version available: {remote}. Update in the root of the project with:\n  {INSTALL}")
-    elif _as_tuple(remote) < _as_tuple(installed):
-        print(f"The installed version is newer than the branch ({remote}).")
-    else:
-        print("Current.")
+    print("security comes with spine, in the version of spine.")
+    print("\n".join(lines))
     return 0
 
 
@@ -484,9 +503,10 @@ def cmd_install_hook():
 
 
 # commands and how many arguments they take; pre-push takes none, or the two Git passes to the
-# hook (name and URL of the remote), new takes an ID and a title of one or more words
+# hook (name and URL of the remote), new takes an ID and a title of one or more words, next-id
+# an optional prefix
 ARITY = {"check": (0,), "render": (0,), "list": (0,), "version": (0,), "install-hook": (0,),
-         "pre-push": (0, 2), "new": None}
+         "pre-push": (0, 2), "new": None, "next-id": (0, 1)}
 
 
 def usage(code):
@@ -518,6 +538,8 @@ def main(argv):
             print('Usage: new <ID> "<title>"')
             return 2
         return cmd_new(rest[0], " ".join(rest[1:]))
+    if cmd == "next-id":
+        return cmd_next_id(*rest)
     if cmd == "version":
         return cmd_version()
     if cmd == "pre-push":

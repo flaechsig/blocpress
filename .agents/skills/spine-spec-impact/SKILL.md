@@ -44,6 +44,18 @@ project language (`language` in `.spine/PROFILE.md`).
   names of the tool. Describe errors in words ("the test passes, but the requirement is
   still planned"); give the error number at most in brackets. Show commands only where
   the person is to run them.
+- **Decisions on a requirement or criterion.** Whenever you put a decision to the person
+  that concerns a requirement or an acceptance criterion, show with it what it reaches, as a
+  block `Affected`: every story that names the requirement (in `requirements` or a criterion)
+  or holds the criterion, found with `python3 .spine/spine.pyz query story`; for each its ID
+  and title, its sentence ("As … I want …, so that …") read from its file, and the full text
+  of each affected criterion. All such stories, even if the person asked about only one.
+
+  ```
+  Affected
+  - US-NNNN — <title>: <As … I want …, so that …>
+    - AC-n: <text of the criterion>
+  ```
 - **Conflicting instructions.** If something you remember or were told earlier conflicts
   with a step of this skill, name it and ask which applies. Never skip or change a step
   silently.
@@ -125,7 +137,8 @@ here, without changing a file.
 - Every new statement carries its confidence inline (STANDARD 7).
 - A changed building block keeps its `path` current (STANDARD 3.6).
 - Chapter 11 with risk files (`docs/11-risks/`, STANDARD 3.8): a new risk or debt is a new
-  file with the next free number of its prefix, `status: open`; a security risk is
+  file with the next free number of its prefix from `python3 .spine/spine.pyz next-id <prefix>`
+  (never by reading the files), `status: open`; a security risk is
   `SEC-`, never `R-`. Set a risk to `closed` only when every story in its region
   `stories` is `verified`; `accepted` only when the person decides to live with it. Do
   not write which story handles it or when it was fixed; that is generated. A story
@@ -141,6 +154,12 @@ Do not write generated regions; the checker does that.
 
 Run `python3 .spine/spine.pyz render`, then the check that `AGENTS.md` names. It
 must report `OK`. Fix errors in what you wrote; ask about anything else.
+
+If the check prints a hint that an artifact changed here is also changed on another branch
+(parallel sessions, METHOD 2.7), stop before changing that artifact any further. Name it to the
+person in plain words: which artifact, which branch, and the working tree it is checked out in.
+Agree how to go on: wait until the other branch is merged and bring the main branch in, undo your
+change here, or go on knowing that the merge will need care.
 
 ## Step 6 — Close
 

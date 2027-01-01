@@ -2,8 +2,8 @@
 name: spine-init
 description: >-
   Start a project's documentation according to spine: agree on the project language,
-  draft the vision with the user, and write profile, vision, themes, first stories, README
-  and AGENTS.md. Use when the user wants to set up spine, start the documentation of a
+  draft the vision with the user, choose the spokes the project uses, and write profile,
+  vision, themes, first stories, README and AGENTS.md. Use when the user wants to set up spine, start the documentation of a
   new project, or calls /spine-init. After an update of spine, use spine-update instead.
 ---
 
@@ -98,6 +98,20 @@ project language, numbered so the person can answer briefly:
    across all themes. Requirements come later with `spine-spec-require`.
 9. **Constraints** — technology, platform, norms, budget, time
 10. **Decisions already made** — for example language or platform
+11. **Spokes** — which spokes of spine the project uses (`modules` in the profile,
+    STANDARD 2.3), as a suggestion with one reason each, derived from the description and
+    from what is already in the folder:
+    - `specification` — always: the way of working with stories, requirements and decisions;
+    - `implementation` — the project builds code and tests it, or will (a build file, tests,
+      a programming language named);
+    - `acceptance` — people use the product through an interface (a user interface, a web
+      page, an app, a command line for users) and someone accepts it against the stories;
+    - `security` — the product is reachable over a network, handles logins, personal data or
+      payments, or depends on third-party packages with security relevance;
+    - `discovery` — the folder already holds a grown system whose current state nobody has
+      described yet; for a new project it stays out.
+    Name the ones you leave out too, in one line, so that the person can add them. All
+    spokes are installed already; the choice decides which skills are set up for the agent.
 
 Mark every draft that you derived rather than heard as a suggestion. For anything you
 cannot derive, write `UNKNOWN` with the open question.
@@ -112,7 +126,7 @@ Write in the project language; folder and file names and front-matter keys stay 
 
 | File | Content |
 |---|---|
-| `.spine/PROFILE.md` | front matter `language`, `statement_language: en`, `sources: []`, `model: "1.0"` (the model version, STANDARD 2.3); below, the heading for deviations with an empty list |
+| `.spine/PROFILE.md` | front matter `language` (requirement statements follow it, STANDARD 2.4; no `statement_language`), `sources: []`, `model: "1.0"` (the model version, STANDARD 2.3), `modules` with the spokes the person approved (item 11); below, the heading for deviations with an empty list |
 | `docs/01-goals/vision.md` | core statement, problem, target group and stakeholders, success, non-goals, quality goals, and a section "Themes" that links to `README.md` (STANDARD 3.1) |
 | `docs/01-goals/epics/E-<NAME>.md` | one per theme: front matter `id`, `title`; heading; what the theme covers and why |
 | `docs/01-goals/stories/US-NNNN.md` | one per story: front matter `id`, `title`, `epic`, `requirements: []`, `status: open`; the body as STANDARD 3.3 describes |
@@ -124,6 +138,10 @@ Write in the project language; folder and file names and front-matter keys stay 
 | `.claude/CLAUDE.md` | only if neither `CLAUDE.md` nor `.claude/CLAUDE.md` exists: the single line `@../AGENTS.md` |
 
 Do not create empty chapters.
+
+Write `modules` only as approved: a spoke you suggested but the person did not confirm stays
+out. Then run `python3 .spine/spine.pyz modules`; it sets up the skills of these spokes and
+removes the others.
 
 ### The README
 
@@ -147,6 +165,11 @@ check, at the latest before merging and preferably before every commit, in this 
   they are connected to spine from the start." `python3 .spine/spine.pyz check
   --without-tests` checks the documentation alone.
 
+  End the section with the empty region for the skills of spine, on two lines of their own:
+  `<!-- generated:skills -->` and `<!-- /generated -->`. The tool fills it (`modules`,
+  `render`): which task is done with which skill, and when to note something in the journal
+  (STANDARD 2.2, section 4). Never write its content yourself.
+
 ## Step 5 — Check
 
 Run `python3 .spine/spine.pyz render`, then `python3 .spine/spine.pyz check`.
@@ -155,8 +178,8 @@ something you cannot decide, ask.
 
 ## Step 6 — Close
 
-Summarise in a few lines what was written, list the open questions (they also appear in
-`docs/01-goals/README.md`), and suggest:
+Summarise in a few lines what was written, name the spokes in use, list the open questions
+(they also appear in `docs/01-goals/README.md`), and suggest:
 
 - reviewing the changes with `git status` and committing everything, including the files
   from the installation, as the first commit on the main branch; offer to do it after

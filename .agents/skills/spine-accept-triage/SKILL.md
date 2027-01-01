@@ -84,6 +84,13 @@ Check in this order and take the first that holds:
    description, the version contains the implementation, the environment works, and the
    product still behaves differently. Name the call, what was expected and what came back.
 
+**A red test of an accepted story** (US-0019 AC-3). When the red criterion is of kind `test`
+(its story names it in `accepted_by_test`) and its story is `validated`, the classification above
+still holds, and it is a finding against that story, not new work: propose to set the story back to
+`in-progress`, name the version of the foreign system (`Fremdsystem` in the run protocol) of the
+last green run of that criterion and of the red run, and propose no new story. A changed foreign
+system is a frequent cause; say so when the two versions differ.
+
 ## Step 2 — Report
 
 For every red criterion and every flaky one you classified, one line, in exactly this form:

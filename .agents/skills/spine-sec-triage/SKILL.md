@@ -23,7 +23,8 @@ Write findings and your answer to the person in the project language (`language`
    already have a finding.
 2. **Separate the noise**: merge known false positives, informational notes, and duplicates
    across scanners. Noise stays in the log and does not become a finding.
-3. **New candidates**: for each real new suspicion `python3 .spine/security/security.py new F-NN "…"`,
+3. **New candidates**: for each real new suspicion `python3 .spine/security/security.py new F-NN "…"`
+   with the number from `python3 .spine/security/security.py next-id`,
    front matter + `## What`, `source` set to the scanner, `evidence` set to the log. The section
    headings follow the project language (German project: `## Was` / `## Reproduktion` /
    `## Auswirkung` / `## Maßnahme`).

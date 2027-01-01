@@ -4,6 +4,7 @@ title: Robot Framework with Browser and RequestsLibrary
 detect: acceptance/tests/*.robot
 keywords: [Robot Framework, Playwright, Browser, Python]
 run_command: acceptance/lauf.sh <environment> <version> <output>
+reports: out/acceptance
 requires: [Python 3.9 or later, Node.js (for Browser), robotframework, robotframework-browser, robotframework-requests]
 tested_with: [Robot Framework 7.5, Browser 20.6.0 with Chromium, RequestsLibrary 0.9.7, Python 3.12, Node.js 24, two probe runs on blocpress 2026-10-10]
 ---
@@ -63,6 +64,16 @@ release version (REQ-0020), not the version of the test code. Take it from the d
 service (a version endpoint, an image label) or from the deployment that installed it.
 Beware of labels inherited from a base image: `org.opencontainers.image.version` may name
 the base system (`24.04`), not the product. Check that the value is a version of the product.
+
+When the run holds criteria of kind `test` (named in `accepted_by_test`, hub ADR-0056), it also
+names the foreign system they accept against and its version, `--metadata "Fremdsystem:Claude
+Code 2.1.287, Modell haiku"`; without it `protocol` writes no protocol (US-0019 AC-2). The run
+protocol names it, so that a later red run can be compared with the last green one.
+
+The output folder of a run is `out/acceptance` (`reports` above; a project that wants another
+one copies the integration into `acceptance/integrations/`). The gate must not read it: name the gate's report folders in `test_reports` of the
+profile, else spine reads every JUnit XML of the repository and counts the acceptance run as gate
+(`coverage` reports it, US-0018).
 
 `python3 .spine/acceptance/acceptance.pyz protocol junit0.xml junit1.xml junit2.xml` turns the attempts into the run
 protocol (first attempt first, then the repetitions).

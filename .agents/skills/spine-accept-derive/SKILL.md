@@ -64,10 +64,14 @@ it says `de`). Write test case titles and keywords in that language too.
 ## Step 0 — Read (silently)
 
 1. The story `docs/01-goals/stories/<ID>.md`: its acceptance criteria under
-   `## Akzeptanzkriterien` or `## Acceptance criteria`, each `AC-n: …`, and the
+   `## Akzeptanzkriterien` or `## Acceptance criteria`, one row per criterion with its ID
+   `AC-n` and its text (in older stories a list, each `AC-n: …`), and the
    requirements they name (`docs/01-goals/requirements/`) for the exact rule.
-2. The integration of the project: `acceptance/README.md` names it; its file is
-   `integrations/<name>.md` in this skill's folder. The acceptance checker lies at
+2. The integration of the project: `acceptance/README.md` names it. Its file is the project's own
+   `acceptance/integrations/<name>.md` if there is one, else `integrations/<name>.md` in this
+   skill's folder; `python3 .spine/acceptance/acceptance.pyz integration` prints the one that
+   applies. If neither exists, name both places to the person and write nothing (US-0015). The
+   acceptance checker lies at
    `.spine/acceptance/acceptance.pyz` in the project (installed together with this skill). If `acceptance/` does not exist, ask
    which integration to use and set the structure up as it describes. The integration says
    where test cases, keywords and adapter live, how test cases are named, and gives the
@@ -144,9 +148,12 @@ Then run the checker in the project root: `python3 .spine/acceptance/acceptance.
 reports criteria without test case, test cases naming a criterion that does not exist, and
 layer violations in test cases and keywords. Fix what your own work caused; report every other finding
 as it is, without changing existing test cases. If `.spine/acceptance/acceptance.pyz` is missing, say
-so and name the command that installs it in the project root, instead of checking by hand
-only:
-`curl -fsSL https://github.com/flaechsig/spine/archive/refs/heads/dist-acceptance.tar.gz | tar -xz --strip-components=1`
+so and name the installation line of spine, which brings acceptance with it, instead of checking
+by hand only:
+`curl -fsSL https://github.com/flaechsig/docspine/archive/refs/heads/dist.tar.gz | tar -xz --strip-components=1 && python3 .spine/spine.pyz modules`
+If the checker is there but the skills of acceptance are not set up, acceptance is not in use:
+suggest adding `acceptance` under `modules` in `.spine/PROFILE.md`; change it only after the
+person approves (STANDARD 2.3).
 
 Then report to the person, briefly:
 
