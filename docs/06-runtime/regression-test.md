@@ -90,10 +90,12 @@ _(confidence: verified — TemplateResource.java (`regressionDiffPages`, `ignore
 `regressionDiff`), PdfComparisonService.java (`generateDiffPages`, `generateDiffPdf`),
 bp-workbench.js (`_applyIgnore`); derived_from: arc42.adoc:911-935 legacy (git history))_
 
-`save-expected` prüft, dass die Vorlage existiert, aber nicht, dass der Testdatensatz zu ihr
-gehört; die übrigen Testdaten-Endpunkte prüfen das.
+`save-expected`, das Ändern und Löschen eines Testdatensatzes und der Abruf des Soll-PDFs prüfen
+nicht, dass der Testdatensatz zur Vorlage in der Adresse gehört; Lesen, Regressionslauf,
+Abweichungen und Notizen prüfen das.
 
-_(confidence: verified — TemplateResource.java (`saveExpectedPdf` gegenüber `runRegression`))_
+_(confidence: verified — TemplateResource.java (`saveExpectedPdf`, `updateTestDataSet`,
+`deleteTestDataSet`, `getExpectedPdf` gegenüber `runRegression`), TestDataSetService.java)_
 
 Gegenüber dem Altbestand korrigiert: Es gibt keinen `StorageService`; das Soll-PDF liegt als
 `bytea` am Testdatensatz. Die Vorschau ruft render nicht direkt aus dem Browser auf, sondern
