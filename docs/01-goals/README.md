@@ -150,7 +150,7 @@ Status: 🟡 in Arbeit
 | [US-0014](stories/US-0014.md) | Vorlagen direkt in LibreOffice öffnen und speichern | ✅ verifiziert |
 | [US-0015](stories/US-0015.md) | Vorlagen und Bausteine durchsuchen | 🏁 validiert |
 | [US-0043](stories/US-0043.md) | Suchindex vollständig nachführen | 🏁 validiert |
-| [US-0048](stories/US-0048.md) | Workbench-Abläufe konsistent machen | ⚪ offen |
+| [US-0048](stories/US-0048.md) | Workbench-Abläufe konsistent machen | 🔵 freigegeben |
 | [US-0062](stories/US-0062.md) | Entwerfen mit Bausteinen | 🏁 validiert |
 | [US-0070](stories/US-0070.md) | In LibreOffice über Arbeits-Links arbeiten | ⚪ offen |
 
