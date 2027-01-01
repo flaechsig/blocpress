@@ -174,7 +174,7 @@ Status: 🟡 in Arbeit
 
 ## Offene Entscheidungen
 
-- [ADR-0011](../09-decisions/ADR-0011.md) — WebDAV für das Bearbeiten in LibreOffice
+_keine_
 
 ## Widersprüche
 
