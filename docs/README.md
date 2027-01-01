@@ -1,9 +1,10 @@
-<!-- spine 0.24 · from standard/en/README.md · übersetzt, nicht von Hand editieren -->
+<!-- spine 0.74 · from standard/en/README.md · übersetzt, nicht von Hand editieren -->
 
 # Dokumentation nach spine
 
 Diese Dokumentation ist in Anlehnung an [arc42](https://arc42.org) aufgebaut und wird
-mit [spine](https://github.com/flaechsig/spine) geführt: Anforderungen, Architektur
+mit [docspine](https://github.com/flaechsig/docspine) geführt, kurz spine (so heißen der
+Ordner `.spine/`, das Prüfwerkzeug und die Skills `spine-*`): Anforderungen, Architektur
 und Entscheidungen bilden **ein Dokument**, verteilt auf viele kleine Dateien, verbunden
 über feste IDs und von einem Prüfwerkzeug kontrolliert. Die Dokumentation ist das Rückgrat
 der Entwicklung: Tests weisen Requirements nach, und der Build prüft, dass Doku und Code
@@ -23,7 +24,7 @@ Kapitel existiert erst, wenn es Inhalt hat.
 
 | Kapitel | Inhalt |
 |---|---|
-| 1 Ziele | Vision, Epics, Stories und Requirements; Übersicht mit Status |
+| 1 Ziele | Vision, Epics, Stories und Requirements, Experimente; Übersicht mit Status |
 | 2 Randbedingungen | was von außen feststeht: Technik, Normen, Organisation |
 | 3 Kontext | Nachbarsysteme und Nutzer |
 | 4 Strategie | der grundlegende Lösungsansatz |
@@ -94,11 +95,19 @@ flowchart TD
 |---|---|---|
 | **Start** | Aus einer ersten Beschreibung entstehen Vision, Themen und Randbedingungen. Offenes bleibt als Frage stehen. | `spine-init` |
 | **Anfordern** | Ein Bedürfnis wird zu einer Story mit Akzeptanzkriterien: wer, was, warum, woran prüfbar. Ein Requirement kommt nur hinzu, wo es ein Kriterium mit einer Regel, einer Zahl oder einer Grenze verfeinert. | `spine-spec-require` |
+| **Ausprobieren** | Eine noch nicht entschiedene Idee wird als Experiment ausprobiert und gemessen, auf einem Branch `explore/<thema>`: Hypothese, Messung, Urteil. Zugesagt wird damit nichts; eine bestätigte Idee wird zu einem Kriterium oder Requirement, das sich auf das Experiment stützt, von einer widerlegten bleibt nur das Experiment. | `spine-spec-explore` |
 | **Wirkung prüfen** | Muss die Architektur etwas berücksichtigen, ändern oder entscheiden? | `spine-spec-impact` |
 | **Entscheiden** | Eine fällige Entscheidung wird mit Alternativen und Begründung festgehalten. | `spine-spec-decide` |
 | **Freigeben** | Eine beschriebene Story wird zum Bau freigegeben (`open` → `planned`), mit ihren Kriterien und den Requirements, die sie verfeinern. Das entscheidet ein Mensch. | `spine-spec-require` |
 | **Umsetzen** | Code und Test entstehen für eine freigegebene Story; jeder Test trägt die ID des Kriteriums (`US-0012 AC-3`) oder des Requirements, das er nachweist. Sind sie grün, wechselt der Status. | `spine-build-code` |
 | **Nachweisen** | Prüft der Test wirklich, was das Kriterium oder das Requirement fordert, oder trägt er nur die ID? | `spine-build-prove` |
+
+Die Skills kommen aus der Nabe und aus den Speichen, die das Projekt nutzt (`modules` in
+`.spine/PROFILE.md`): standardmäßig Spezifikation (`spine-spec-*`) und Umsetzung
+(`spine-build-*`), dazu Security (`spine-sec-*`) und Abnahme (`spine-accept-*`), wo das
+Projekt sie braucht. Installiert sind alle in `.spine/`; für den Agenten eingerichtet sind
+nur die genutzten. Ein Skill darf eine weitere Speiche vorschlagen; hinzu kommt sie erst,
+wenn ein Mensch zustimmt.
 
 Spezifizieren und Bauen sind getrennt: Die Schritte der Spezifikation schreiben nie
 Code, und gebaut wird erst nach einer Freigabe. Man kann sich erst durch die ganze
@@ -113,12 +122,70 @@ Vier Regeln gelten in jedem Schritt:
 - **Lücken führen zurück.** Zeigt sich beim Umsetzen, dass eine Anforderung fehlt oder
   die Architektur nicht trägt, geht es zurück zum passenden Schritt, statt die Lücke im
   Code zu überbrücken.
-- **Jede Änderung auf einem eigenen Branch.** Zusammengeführt wird erst, wenn die Prüfung
-  `OK` meldet. Erst dort werden IDs endgültig; so kann ein kleines Team parallel arbeiten
-  (`.spine/STANDARD.md`, Abschnitt 2.7).
+- **Jede Änderung auf einem eigenen Branch.** In den Hauptzweig zusammengeführt wird erst,
+  wenn die Prüfung `OK` meldet. Erst dort werden IDs endgültig; so kann ein kleines Team
+  parallel arbeiten (`.spine/specification/METHOD.md`, Abschnitt 2.7). Mehrere Sitzungen auf
+  einem Rechner arbeiten genauso, jede in einem eigenen Arbeitsverzeichnis; `next-id` vergibt
+  Nummern, die noch keine von ihnen nutzt.
 
-Wer das Prüfwerkzeug in den Build einbinden oder ein bestehendes Projekt übernehmen will,
-findet Anleitung und Installation auf der [spine-Seite](https://github.com/flaechsig/spine).
+## Status und Nachweis
+
+Eine Story durchläuft diese Zustände. Ein Mensch gibt sie frei, das Bauen bringt sie weiter,
+und die Prüfung bestätigt `verified` anhand der Testergebnisse.
+
+```mermaid
+stateDiagram-v2
+    [*] --> open: beschrieben
+    open --> planned: freigegeben (Mensch)
+    planned --> in_progress: erster Teil gebaut
+    planned --> verified: in einer Änderung gebaut
+    open --> in_progress
+    in_progress --> verified: jedes Kriterium im Gate belegt
+    verified --> validated: jedes Kriterium in der Abnahme belegt
+    verified --> in_progress: Nachweis bricht
+    in_progress: in-progress
+```
+
+`superseded` und `retired` sind endgültig. Ein Requirement verfeinert ein
+Akzeptanzkriterium und wird mit seiner Story freigegeben:
+
+```mermaid
+stateDiagram-v2
+    [*] --> proposed: beschrieben
+    proposed --> planned: mit seiner Story freigegeben
+    planned --> implemented: Test besteht
+    implemented --> planned: Nachweis bricht
+    proposed --> rejected
+    proposed --> superseded
+    planned --> superseded
+    implemented --> superseded: abgelöst (Requirement oder ADR)
+```
+
+Ein Akzeptanzkriterium hat keinen Status, den jemand setzt. Die Tabelle der Kriterien in
+jeder Story zeigt, wie jedes belegt ist, bei jedem Lauf von `render` aus den
+Testergebnissen abgeleitet:
+
+| Anzeige | Bedeutung |
+|---|---|
+| ✅ belegt | ein eigener Test (`US-NNNN AC-n: …`) besteht und keiner schlägt fehl, jedes Requirement, das es verfeinert, ist umgesetzt und besteht, und es selbst oder eines dieser Requirements hat einen bestandenen Systemtest |
+| ❌ fehlgeschlagen | ein eigener Test oder einer eines verfeinernden Requirements schlägt fehl |
+| ⚠️ ohne Systemtest | alles besteht, aber nur Tests der Teile dahinter: weder das Kriterium noch ein verfeinerndes Requirement hat einen bestandenen Test, der das System von außen bedient |
+| — ohne Test | weder ein eigener Test noch ein verfeinerndes Requirement belegt es |
+
+Das **Gate** ist die Schranke vor dem Zusammenführen: der Build mit seinen Tests und die
+Prüfung. Was dort belegt ist, macht eine Story `verified`: richtig gebaut. Die **Abnahme**
+prüft an einer laufenden Umgebung, ob das Ergebnis seinen Zweck erfüllt: das Richtige gebaut;
+sie macht eine Story `validated`. Die Spalte erscheint nur in Projekten mit Abnahme. Sie sagt
+auch, wie ein Kriterium dort belegt wurde, `· manuell` (das Urteil eines Menschen, etwa in einem
+begleiteten Abnahmetest), `· automatisiert` oder `· manuell + automatisiert`, und verlinkt das
+Protokoll hinter dem Urteil. Hat sich der Text eines Kriteriums nach einem Urteil geändert,
+zählt das Urteil nicht mehr, und die Zelle zeigt ⚠️ Text geändert: Ein neuer Inhalt bekommt
+eine neue ID, eine berichtigte Formulierung ein erneuertes Urteil. Welche Teststufen ein
+Projekt hat, welches Werkzeug jede ausführt und was im Gate zählt, ist seine Teststrategie, ein
+Konzept in Kapitel 8 (`docs/08-concepts/`).
+
+Wer das Prüfwerkzeug in einen Build einbinden oder ein bestehendes Projekt übernehmen will,
+findet Anleitung und Installation auf der [spine-Seite](https://github.com/flaechsig/docspine).
 
 ## Dank
 
@@ -134,6 +201,9 @@ spine erfindet wenig neu, sondern verbindet bewährte Arbeiten:
   Alistair Mavin und Kollegen: der Satzbau, der Anforderungen eindeutig und prüfbar macht.
 - **[Architecture Decision Records](https://adr.github.io)**, beschrieben von Michael
   Nygard: Entscheidungen samt Begründung festhalten und nie umschreiben, nur ablösen.
+- **[ISTQB](https://www.istqb.org)** (International Software Testing Qualifications Board)
+  mit dem Foundation-Level-Lehrplan: die Begriffe Testbasis, Testbedingung, Teststufe,
+  Verifizierung und Validierung.
 - **[Mermaid](https://mermaid.js.org)** von Knut Sveidqvist und der Community:
   Diagramme als Text.
 - **[Agent Skills](https://agentskills.io)**, von Anthropic als offener Standard

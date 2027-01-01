@@ -109,7 +109,7 @@ without mentioning it again.
    | 18 requirement released or built against an ADR on `proposed` or `rejected` | decide first: `spine-spec-decide`; or set the requirement back to `proposed` |
    | 19 ADR supersedes an ADR that is not in force | edit the proposed ADR directly instead, or drop `supersedes`: `spine-spec-decide` |
    | 20 acceptance criterion without ID `AC-n`, or ID twice | give it the next free ID in the story: `spine-spec-require` |
-   | 34 story `verified`, but an acceptance criterion is not proven in the gate | a test named `US-NNNN AC-n: …` for the criterion: `spine-build-code`; or the story back to `in-progress` |
+   | 34 story `verified`, but an acceptance criterion is not proven in the gate | a test named `US-NNNN AC-n: …` for the criterion: `spine-build-code`; with the reason "no passing test at level system": a system test through the boundary (`spine-build-code`), or `test_levels` in the profile if a system test exists but is not assigned (`spine-build-connect`); or the story back to `in-progress` |
 
    An error can have two readings: "the test is missing" or "the status is not honest".
    Name both and recommend one.
@@ -134,6 +134,28 @@ is **partly proven**: name the part, and the way out, a test of its own (`spine-
 `US-NNNN AC-n`) or a further requirement (`spine-spec-require`). A criterion with a test of
 its own is audited like a requirement: does the test exercise what the criterion says?
 
+**System tests.** For each test that counts as `system` (by `test_levels` in the profile or
+its `level`) and proves a criterion in scope, its own or at a requirement that refines it:
+does it drive the system through its boundary as the test strategy names it? A test that
+calls the service behind the user interface, or builds the objects of the domain itself, is
+at most an integration test: report it with the criterion it was meant to prove, and the way
+out, a test through the boundary (`spine-build-code`) or a pattern in `test_levels` that no
+longer counts it as a system test.
+
+Where the system has a user interface, a criterion is also only **partly** proven if its
+system test presses a key with a single event (one key event, `fire()`, `invoke()`) instead
+of the whole sequence a real key produces (pressed, typed, released), or if it names an error
+path, such as a broken file, that is tested only behind the interface (the reader, the
+service), not through it. Name the test and the part not covered; the way out is
+`spine-build-code`. For a command line the same holds in kind: a real process start, not a
+call of `main()` or a function.
+
+**Fixed list, as hints.** Also without a criterion, each story in scope should cover through
+the interface: invalid input from outside, where a criterion reads something from outside;
+every list and selection once empty; input while something is running, with the real
+sequence, and after the wait is over. Report what is missing as a **hint**, not as a finding
+against the gate: the verdicts and the criterion's proof stay as they are.
+
 For many requirements, audit them in parallel if your tool allows it, each with the same
 structured result: requirement, clauses, verdict, evidence, kind of finding. Then
 combine them in one table.
@@ -144,7 +166,8 @@ The report lives in the chat, not in a file; the fixes go into tests and require
 through the skills that own them. Give:
 
 1. a table per requirement: verdict, clause not covered, evidence, kind of finding; and the
-   acceptance criteria that are partly proven, with the part not covered;
+   acceptance criteria that are partly proven, with the part not covered; then, apart from
+   the verdicts, the hints from the fixed list;
 2. recommendations in order: hollow before partial, requirement defects first, since a
    test would otherwise cement them. For each, the next step (`spine-build-code REQ-NNNN`,
    `spine-spec-require …`), offered, not started;

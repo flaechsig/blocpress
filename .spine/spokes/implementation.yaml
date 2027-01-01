@@ -5,5 +5,5 @@ model: ">=1.0, <2.0"
 fields: {adr: [integration]}   # the integration an ADR records (ADR-0038)
 writes:
   create: {adr: [ADR]}
-  fields: {requirement: [status, evidence, verification, confidence], story: [status], adr: [status, integration]}
+  fields: {requirement: [status, evidence, verification, confidence], story: [status, accepted_by_test, accepted_by_person], adr: [status, integration]}
   status: {requirement: [implemented], story: [in-progress, verified], adr: [proposed]}

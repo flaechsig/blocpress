@@ -1,5 +1,6 @@
-.agents/skills/spine-spec-decide/SKILL.md
-.agents/skills/spine-spec-impact/SKILL.md
-.agents/skills/spine-spec-require/SKILL.md
 .spine/specification/MANIFEST
 .spine/specification/METHOD.md
+.spine/specification/skills/spine-spec-decide/SKILL.md
+.spine/specification/skills/spine-spec-explore/SKILL.md
+.spine/specification/skills/spine-spec-impact/SKILL.md
+.spine/specification/skills/spine-spec-require/SKILL.md

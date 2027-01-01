@@ -1,0 +1,19 @@
+# What discovery adds to the hub and where it writes (hub ADR-0034, ADR-0036).
+# Delivered as .spine/discovery/spoke.yaml; `modules` copies it to .spine/spokes/discovery.yaml.
+# discovery marks what it describes of an existing system: a story it wrote is observed until the
+# group of its epic confirms it (REQ-0009) and drilled once its criteria and requirements are
+# written (REQ-0011), and accepted once the group has confirmed the drilling (REQ-0012); epics and
+# stories carry an assessment (REQ-0010).
+# Its state is shown next to the status of a story until the story is verified (US-0039, hub US-0056).
+# It does not commit, so it declares no writes.
+name: discovery
+model: ">=1.0, <2.0"
+fields:
+  story: [discovery, derived_from, assessment]   # observed | confirmed | drilled | accepted; code places; proven | questioned
+  epic: [assessment]                              # proven | questioned
+writes: {}
+show:
+  story:
+    discovery:
+      de: {observed: beobachtet, confirmed: bestätigt, drilled: gebohrt, accepted: abgenommen}
+      en: {observed: observed, confirmed: confirmed, drilled: drilled, accepted: accepted}

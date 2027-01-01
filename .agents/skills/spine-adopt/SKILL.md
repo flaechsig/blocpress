@@ -164,6 +164,22 @@ Add to the plan:
     satisfy the check; the person decides whether the story stays done.
 - **What `spine-build-connect` does afterwards:** the traceability you found and how it is
   replaced.
+- **Spokes** — which spokes of spine the project uses (`modules` in the profile, STANDARD
+  2.3), as a suggestion with one reason each, from what you found:
+  - `specification` — always: the way of working with stories, requirements and decisions;
+  - `implementation` — the project has a build or tests (build files, a test folder, a test
+    runner);
+  - `acceptance` — people use the product through an interface (a user interface, web pages,
+    an app, a command line for users) and someone accepts it against the stories;
+  - `security` — the product is reachable over a network, handles logins, personal data or
+    payments, or depends on third-party packages with security relevance (dependency
+    manifests with web frameworks, HTTP or crypto libraries); also if security findings or a
+    tool such as secspine are already there;
+  - `discovery` — the project is a grown system with much code and little description of
+    what it does (few or no stories); discovery describes its current state top-down, epic
+    by epic.
+  Name the ones you leave out too, in one line. All spokes are installed already; the choice
+  decides which skills are set up for the agent.
 
 Mark everything you derived rather than read as a suggestion. Wait for approval; the
 person may change single rows.
@@ -202,13 +218,19 @@ Check the current branch. On the main branch, propose `docs/spine-migration`
    Rewrite ADRs only in form (front matter, section headings); an accepted
    decision keeps its content (STANDARD 3.5).
 5. **Write the frame:** `docs/01-goals/vision.md` with the approved core statement,
-   `.spine/PROFILE.md` (front matter `language`, `statement_language: en`, `sources`, `model: "1.0"` (STANDARD 2.3);
-   below, the heading for deviations), `docs/README.md` translated from
+   `.spine/PROFILE.md` (front matter `language`, `statement_language: en` only where the existing requirements are in English and `language` is not, `sources`, `model: "1.0"` (STANDARD 2.3),
+   `modules` with the spokes the person approved; below, the heading for deviations), `docs/README.md` translated from
    `.spine/README.en.md` (STANDARD 2.4), `AGENTS.md` as STANDARD 2.2 describes (add a
-   section "Documentation (spine)" if the file exists), and the tool file pointing to
+   section "Documentation (spine)" if the file exists), ending with the empty region
+   `<!-- generated:skills -->` / `<!-- /generated -->` on two lines of their own, which the
+   tool fills with the skills of spine and the journal (never write its content yourself),
+   and the tool file pointing to
    it (for `.claude/CLAUDE.md` the single line `@../AGENTS.md`). As long as the build is
    not connected, the check in `AGENTS.md` is `check --without-tests`, with a note that
-   `spine-build-connect` connects the build.
+   `spine-build-connect` connects the build. Write `modules` only as approved: a spoke you
+   suggested but the person did not confirm stays out. Then run `python3 .spine/spine.pyz
+   modules`, which sets up the skills of these spokes and removes the others, and commit
+   its changes with the frame.
 6. **Delete** generated views, replaced conventions and leftovers, as approved, with
    `git rm`. Untracked files (for example rendered images that were never committed)
    stay; name them in the summary.
@@ -225,8 +247,8 @@ ask. Commit.
 
 ## Step 7 — Close
 
-Summarise in a few lines what moved where, what was deleted, and the open questions
-(they also appear in `docs/01-goals/README.md`). Then suggest:
+Summarise in a few lines what moved where, what was deleted, the spokes in use, and the
+open questions (they also appear in `docs/01-goals/README.md`). Then suggest:
 
 - `spine-build-connect` as the next step, before merging, so that the tests prove the requirements
   and the project's own traceability gate is replaced. Until then, requirements that are

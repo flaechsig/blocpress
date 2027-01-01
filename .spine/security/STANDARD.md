@@ -1,4 +1,4 @@
-<!-- security 0.11 · source: tool/STANDARD.md · do not edit in projects -->
+<!-- security · source: tool/STANDARD.md · delivered with spine, in its version · do not edit in projects -->
 
 # security — Standard
 

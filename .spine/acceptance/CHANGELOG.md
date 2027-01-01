@@ -3,6 +3,14 @@
 What changed in what accspine delivers to projects (`.accspine/`, `.agents/skills/accspine-*`).
 The newest version comes first.
 
+## From spine 0.26 on
+
+- **Delivered with spine** (hub ADR-0044). acceptance comes with the one installation of spine,
+  in `.spine/acceptance/`, at the version of spine. A project uses it once `acceptance` is
+  named under `modules` in `.spine/PROFILE.md`; `python3 .spine/spine.pyz modules` then sets up
+  the skills `spine-accept-*` and the manifest. Later changes are listed in the changelog of
+  spine.
+
 ## 0.6
 
 - **Abnahme als Teststufe** (hub ADR-0041, REQ-0048). Jedes Ergebnis in

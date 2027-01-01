@@ -1,9 +1,10 @@
-<!-- spine 0.24 · source: standard/en/README.md · do not edit in projects -->
+<!-- spine 0.74 · source: standard/en/README.md · do not edit in projects -->
 
 # Documentation according to spine
 
 This documentation is based on [arc42](https://arc42.org) and maintained with
-[spine](https://github.com/flaechsig/spine): requirements, architecture and
+[docspine](https://github.com/flaechsig/docspine), short spine (the name of its folder `.spine/`,
+its checker and its skills `spine-*`): requirements, architecture and
 decisions form **one document**, spread across many small files, connected by fixed IDs
 and controlled by a checker. The documentation is the spine of the development: tests
 prove requirements, and the build checks that documentation and code agree. This page
@@ -24,7 +25,7 @@ it has content.
 
 | Chapter | Content |
 |---|---|
-| 1 Goals | vision, epics, stories and requirements; overview with status |
+| 1 Goals | vision, epics, stories and requirements, experiments; overview with status |
 | 2 Constraints | what is fixed from outside: technology, norms, organisation |
 | 3 Context | neighbouring systems and users |
 | 4 Strategy | the fundamental solution approach |
@@ -93,11 +94,18 @@ flowchart TD
 |---|---|---|
 | **Start** | A first description turns into vision, themes and constraints. Whatever is open stays as a question. | `spine-init` |
 | **Require** | A need becomes a story with acceptance criteria: who, what, why, how to check. A requirement is added only where it refines a criterion with a rule, a number or a limit. | `spine-spec-require` |
+| **Try** | An idea that is not decided yet is tried and measured as an experiment, on a branch `explore/<topic>`: hypothesis, measurement, verdict. Nothing is committed to; a confirmed idea becomes a criterion or requirement resting on the experiment, a refuted one leaves nothing behind but the experiment. | `spine-spec-explore` |
 | **Check impact** | Must the architecture take something into account, change or decide something? | `spine-spec-impact` |
 | **Decide** | A due decision is recorded with alternatives and rationale. | `spine-spec-decide` |
 | **Release** | A described story is released for building (`open` → `planned`), with its criteria and the requirements that refine them. This is a person's decision. | `spine-spec-require` |
 | **Build** | Code and test are written for a released story; each test carries the ID of the criterion (`US-0012 AC-3`) or of the requirement it proves. Once they pass, the status changes. | `spine-build-code` |
 | **Prove** | Does the test really check what the criterion or requirement demands, or does it only carry the ID? | `spine-build-prove` |
+
+The skills come from the hub and from the spokes the project uses (`modules` in
+`.spine/PROFILE.md`): specification (`spine-spec-*`) and implementation (`spine-build-*`) by
+default, security (`spine-sec-*`) and acceptance (`spine-accept-*`) where the project needs them.
+All of them are installed in `.spine/`; only those in use are set up for the agent. A skill may
+propose to use another spoke; it is added only after the person approves.
 
 Specifying and building are separate: the specification steps never write code, and
 building starts only with a release. You can work through the whole specification first
@@ -113,10 +121,65 @@ Four rules apply in every step:
   in code.
 - **Every change on its own branch.** Merged into the main branch only when the check
   reports `OK`. IDs become final there; this is what lets a small team work in parallel
-  (`.spine/STANDARD.md`, section 2.7).
+  (`.spine/specification/METHOD.md`, section 2.7). Several sessions on one machine work the same
+  way, each in a working tree of its own; `next-id` hands out numbers none of them uses yet.
+
+## Status and proof
+
+A story goes through these states. A person releases it; building moves it on; the check
+confirms `verified` from the test results.
+
+```mermaid
+stateDiagram-v2
+    [*] --> open: described
+    open --> planned: released (person)
+    planned --> in_progress: first part built
+    planned --> verified: built in one change
+    open --> in_progress
+    in_progress --> verified: every criterion proven in the gate
+    verified --> validated: every criterion proven in acceptance
+    verified --> in_progress: proof breaks
+    in_progress: in-progress
+```
+
+`superseded` and `retired` are final. A requirement refines an acceptance criterion and is
+released with its story:
+
+```mermaid
+stateDiagram-v2
+    [*] --> proposed: described
+    proposed --> planned: released with its story
+    planned --> implemented: test passes
+    implemented --> planned: proof breaks
+    proposed --> rejected
+    proposed --> superseded
+    planned --> superseded
+    implemented --> superseded: replaced (requirement or ADR)
+```
+
+An acceptance criterion has no status anyone sets. The table of criteria in each story shows
+how each one is proven, derived from the test results every time `render` runs:
+
+| Shown | Meaning |
+|---|---|
+| ✅ proven | a test of its own (`US-NNNN AC-n: …`) passes and none fails, every requirement that refines it is implemented and passes, and it or one of these requirements has a passing system test |
+| ❌ failed | a test of its own, or one of a refining requirement, fails |
+| ⚠️ no system test | everything passes, but only tests of the parts behind it: neither it nor a refining requirement has a passing test that drives the system from outside |
+| — no test | neither a test of its own nor a refining requirement proves it |
+
+**Gate** is the barrier before merging: the build with its tests and the check. What is proven
+there makes a story `verified`: built right. **Acceptance** checks against a running
+environment whether the result serves its purpose: the right thing built; it makes a story
+`validated`. The column appears only in projects that have acceptance. It also says how a
+criterion was proven there, `· manual` (the verdict of a person, for example in a guided user
+acceptance test), `· automated` or `· manual + automated`, and links the protocol behind the
+verdict. If the text of a criterion changed after a verdict, the verdict no longer counts and the
+cell shows ⚠️ text changed: a new content gets a new ID, a corrected wording a renewed verdict. Which test levels a project has, which tool runs each and what counts in the gate
+is its test strategy, a concept
+in chapter 8 (`docs/08-concepts/`).
 
 Instructions for wiring the checker into a build or adopting an existing project, and
-for installation, are on the [spine page](https://github.com/flaechsig/spine).
+for installation, are on the [spine page](https://github.com/flaechsig/docspine).
 
 ## Acknowledgements
 
@@ -132,6 +195,9 @@ spine invents little; it combines proven work:
   unambiguous and testable.
 - **[Architecture Decision Records](https://adr.github.io)**, described by Michael
   Nygard: record decisions with their rationale, never rewrite them, only supersede.
+- **[ISTQB](https://www.istqb.org)** (International Software Testing Qualifications Board)
+  with the Foundation Level syllabus: the vocabulary of test basis, test condition, test
+  level, verification and validation.
 - **[Mermaid](https://mermaid.js.org)** by Knut Sveidqvist and the community: diagrams
   as text.
 - **[Agent Skills](https://agentskills.io)**, published by Anthropic as an open
