@@ -271,7 +271,7 @@ class ApprovalWorkflowIT {
         assertEquals("APPROVED", details(id).path("status").asText());
 
         assertEquals(200, status(id, "{\"newStatus\":\"RETIRED\"}").statusCode());
-        assertEquals(204, RestAssured.delete(BASE + id).statusCode(), "ausgemusterte Vorlagen bleiben loeschbar");
+        assertEquals(409, RestAssured.delete(BASE + id).statusCode(), "auch ausgemusterte bleiben (US-0048 AC-7)");
     }
 
     @Test

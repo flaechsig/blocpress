@@ -17,7 +17,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -39,6 +38,8 @@ public class WebDavResource {
     @Inject
     ElasticsearchIndexService elasticsearchIndexService;
 
+    @Inject
+    io.github.flaechsig.blocpress.workbench.service.DraftService draftService;
 
     private static final String ODT_CONTENT_TYPE = "application/vnd.oasis.opendocument.text";
 
@@ -72,7 +73,7 @@ public class WebDavResource {
     public Response getDraft(@PathParam("collection") String collection,
                              @PathParam("name") String name) {
         TemplateType type = resolveType(collection);
-        Template template = findLatestDraft(name, type);
+        Template template = findDesign(name, type);
         if (template == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
@@ -116,22 +117,28 @@ public class WebDavResource {
 
     private Response putDraft(String prefix, String collection, String name, byte[] content) {
         TemplateType type = resolveType(collection);
-        Template template = findLatestDraft(name, type);
+        Template template = findInProgress(name, type);
         if (template == null) {
-            // Create new DRAFT — WebDAV PUT semantics: create-or-update; Name nicht vom anderen Typ (REQ-0039)
+            // Keine Version in Arbeit: Speichern legt den naechsten Entwurf an (ADR-0011);
+            // Name nicht vom anderen Typ (REQ-0039)
             TemplateResource.requireFreeForNewDraft(name, type);
-            template = new Template();
-            template.name = name;
-            template.type = type;
-            template.status = TemplateStatus.DRAFT;
-            template.version = 1;
-            template.validFrom = java.time.LocalDateTime.now();
-            template.createdAt = java.time.LocalDateTime.now();
-            template.content = content;
-            // wie beim Upload: validieren (Felder/Schema, Einreichbarkeit) und indizieren
-            template.validationResult = validator.validate(content);
-            template.persist();
-            elasticsearchIndexService.indexAfterCommit(template);
+            Template previous = findLatestVersion(name, type);
+            if (previous == null) {
+                template = new Template();
+                template.name = name;
+                template.type = type;
+                template.status = TemplateStatus.DRAFT;
+                template.version = 1;
+                template.validFrom = java.time.LocalDateTime.now();
+                template.createdAt = java.time.LocalDateTime.now();
+                template.content = content;
+                // wie beim Upload: validieren (Felder/Schema, Einreichbarkeit) und indizieren
+                template.validationResult = validator.validate(content);
+                template.persist();
+                elasticsearchIndexService.indexAfterCommit(template);
+            } else {
+                draftService.createDraft(previous, content, previous.version + 1);
+            }
             return Response.created(
                 jakarta.ws.rs.core.UriBuilder.fromPath(prefix + "{c}/{n}.odt")
                     .build(collection, name)
@@ -188,6 +195,25 @@ public class WebDavResource {
                 .build();
     }
 
+    // LibreOffice & Co. fragen auch die einzelne Datei nach ihren Faehigkeiten
+    @OPTIONS
+    @Path("design/{collection}/{name}.odt")
+    public Response optionsDesignFile() {
+        return optionsCollection();
+    }
+
+    @OPTIONS
+    @Path("{collection}/{name}.odt")
+    public Response optionsFile() {
+        return optionsCollection();
+    }
+
+    @OPTIONS
+    @Path("released/{collection}/{name}.odt")
+    public Response optionsReleasedFile() {
+        return optionsReleasedCollection();
+    }
+
     @PROPFIND
     @Path("design/{collection}/")
     @Produces("application/xml")
@@ -220,7 +246,7 @@ public class WebDavResource {
 
     private Response propfindDraftFile(String prefix, String collection, String name) {
         TemplateType type = resolveType(collection);
-        Template template = findLatestDraft(name, type);
+        Template template = findDesign(name, type);
         if (template == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
@@ -258,7 +284,25 @@ public class WebDavResource {
         );
     }
 
-    private Template findLatestDraft(String name, TemplateType type) {
+    /** Was der Entwurfspfad zeigt: die Version in Arbeit, sonst die gueltige freigegebene. */
+    private Template findDesign(String name, TemplateType type) {
+        Template inProgress = findInProgress(name, type);
+        return inProgress != null ? inProgress : findReleased(name, type);
+    }
+
+    private Template findInProgress(String name, TemplateType type) {
+        return Template.<Template>find(
+            "name = ?1 AND type = ?2 AND status IN (?3, ?4, ?5) ORDER BY version DESC", name, type,
+            TemplateStatus.DRAFT, TemplateStatus.SUBMITTED, TemplateStatus.REJECTED
+        ).firstResult();
+    }
+
+    private Template findReleased(String name, TemplateType type) {
+        Template template = Template.findLatestActiveByName(name);
+        return template != null && template.type == type ? template : null;
+    }
+
+    private Template findLatestVersion(String name, TemplateType type) {
         return Template.<Template>find(
             "name = ?1 AND type = ?2 ORDER BY version DESC", name, type
         ).firstResult();
@@ -301,25 +345,13 @@ public class WebDavResource {
         TemplateType type = resolveType(collection);
         String basePath = prefix + collection + "/";
 
-        List<Template> templates;
-        if (releasedOnly) {
-            templates = Template.<Template>find(
-                "type = ?1 AND status = ?2 ORDER BY name ASC", type, TemplateStatus.APPROVED
-            ).list();
-        } else {
-            // Latest DRAFT per name
-            templates = Template.<Template>find(
-                "type = ?1 ORDER BY name ASC, version DESC", type
-            ).list().stream()
-                .collect(java.util.stream.Collectors.toMap(
-                    t -> t.name,
-                    t -> t,
-                    (existing, newer) -> existing.version > newer.version ? existing : newer
-                ))
-                .values().stream()
-                .sorted((a, b) -> a.name.compareTo(b.name))
+        // je Name ein Eintrag, und nur, was sich unter diesem Pfad auch oeffnen laesst
+        List<Template> templates = Template.<Template>find("type = ?1 ORDER BY name ASC", type).list().stream()
+                .map(t -> t.name)
+                .distinct()
+                .map(name -> releasedOnly ? findReleased(name, type) : findDesign(name, type))
+                .filter(java.util.Objects::nonNull)
                 .toList();
-        }
 
         StringBuilder xml = new StringBuilder();
         xml.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");

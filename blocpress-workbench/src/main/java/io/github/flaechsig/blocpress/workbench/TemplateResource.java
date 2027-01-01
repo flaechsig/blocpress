@@ -68,6 +68,9 @@ public class TemplateResource {
     TestDataSetService testDataSetService;
 
     @Inject
+    io.github.flaechsig.blocpress.workbench.service.DraftService draftService;
+
+    @Inject
     CoverageAnalysisService coverageAnalysisService;
 
     @Inject
@@ -90,8 +93,9 @@ public class TemplateResource {
     @Transactional
     public Response upload(@RestForm String name, @RestForm("file") FileUpload file, @RestForm String type) throws IOException {
         if (name == null || name.isBlank()) {
-            throw new WebApplicationException("Name is required", Response.Status.BAD_REQUEST);
+            throw error(Response.Status.BAD_REQUEST, "Name is required");
         }
+        requireFile(file);
 
         TemplateType templateType = "BAUSTEIN".equals(type) ? TemplateType.BAUSTEIN : TemplateType.TEMPLATE;
         requireFreeForNewDraft(name.strip(), templateType);
@@ -336,17 +340,7 @@ public class TemplateResource {
             );
         }
 
-        if (template.validationResult == null || !template.validationResult.isValid()) {
-            throw new WebApplicationException(
-                "Template must be valid to submit",
-                Response.Status.BAD_REQUEST
-            );
-        }
-
-        template.status = TemplateStatus.SUBMITTED;
-        // Clear rejection info when resubmitting
-        template.rejectionReason = null;
-        template.rejectedAt = null;
+        submit(template);
         template.persist();
         elasticsearchIndexService.indexAfterCommit(template);
 
@@ -354,6 +348,19 @@ public class TemplateResource {
             "id", template.id,
             "status", template.status
         )).build();
+    }
+
+    /**
+     * Einreichen, auf jedem Weg gleich: nur eine gueltige Vorlage, und eine alte Ablehnung
+     * ist damit erledigt.
+     */
+    private static void submit(Template template) {
+        if (template.validationResult == null || !template.validationResult.isValid()) {
+            throw error(Response.Status.BAD_REQUEST, "Template must be valid to submit");
+        }
+        template.status = TemplateStatus.SUBMITTED;
+        template.rejectionReason = null;
+        template.rejectedAt = null;
     }
 
     @POST
@@ -388,11 +395,11 @@ public class TemplateResource {
         if (template == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
-        // Aus production kommt eine Vorlage nur ueber das Ausmustern (REQ-0061)
-        if (template.status == TemplateStatus.APPROVED) {
-            throw new WebApplicationException(
-                "Approved templates cannot be deleted; retire them first",
-                Response.Status.CONFLICT);
+        // Nur was nie produktiv war und nicht im Review liegt; aus production kommt eine Vorlage
+        // nur ueber das Ausmustern (REQ-0061)
+        if (template.status != TemplateStatus.DRAFT && template.status != TemplateStatus.REJECTED) {
+            throw error(Response.Status.CONFLICT,
+                "Only DRAFT and REJECTED templates can be deleted. Current status: " + template.status);
         }
         elasticsearchIndexService.deleteAfterCommit(template.id);
         template.delete();
@@ -427,7 +434,11 @@ public class TemplateResource {
             );
         }
 
-        template.status = request.newStatus();
+        if (request.newStatus() == TemplateStatus.SUBMITTED) {
+            submit(template);
+        } else {
+            template.status = request.newStatus();
+        }
 
         if (request.newStatus() == TemplateStatus.APPROVED) {
             LocalDateTime from = approvalStart(request.validFrom());
@@ -569,9 +580,16 @@ public class TemplateResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Transactional
     public Response duplicate(@PathParam("id") UUID id, DuplicateRequest request) throws IOException {
+        if (request == null || request.name() == null || request.name().isBlank()) {
+            throw error(Response.Status.BAD_REQUEST, "Name is required");
+        }
         Template source = Template.findById(id);
         if (source == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+        if (source.status != TemplateStatus.APPROVED && source.status != TemplateStatus.RETIRED) {
+            throw error(Response.Status.CONFLICT,
+                "Only APPROVED and RETIRED templates can be copied. Current status: " + source.status);
         }
 
         // Determine version for duplicate based on target name
@@ -641,6 +659,8 @@ public class TemplateResource {
                 Response.Status.BAD_REQUEST
             );
         }
+
+        requireFile(file);
 
         // Update content and re-validate
         byte[] content = Files.readAllBytes(file.uploadedFile());
@@ -718,7 +738,8 @@ public class TemplateResource {
     private boolean isValidTransition(TemplateStatus from, TemplateStatus to) {
         return switch (from) {
             case DRAFT -> to == TemplateStatus.SUBMITTED;
-            case SUBMITTED -> to == TemplateStatus.DRAFT || to == TemplateStatus.APPROVED || to == TemplateStatus.REJECTED;
+            // abgelehnt wird nur mit Begruendung ueber /reject, nie ueber den allgemeinen Statuswechsel
+            case SUBMITTED -> to == TemplateStatus.DRAFT || to == TemplateStatus.APPROVED;
             // keine Rueckstufung freigegebener Versionen (REQ-0062); Aenderungen ueber einen neuen Entwurf
             case APPROVED -> to == TemplateStatus.RETIRED;
             case REJECTED -> to == TemplateStatus.DRAFT;
@@ -749,11 +770,7 @@ public class TemplateResource {
         if (template == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
-        TestDataSet testDataSet = TestDataSet.findById(testDataSetId);
-        if (testDataSet == null || !testDataSet.template.id.equals(templateId)) {
-            throw new WebApplicationException(Response.Status.NOT_FOUND);
-        }
-        return TestDataSetDTO.fromEntity(testDataSet);
+        return TestDataSetDTO.fromEntity(requireTestDataSet(templateId, testDataSetId));
     }
 
     @POST
@@ -785,6 +802,7 @@ public class TemplateResource {
         if (template == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
+        requireTestDataSet(templateId, testDataSetId);
         TestDataSet tds = testDataSetService.updateTestDataSet(testDataSetId, request.name(), request.testData());
         return Response.ok(TestDataSetDTO.fromEntity(tds)).build();
     }
@@ -799,6 +817,7 @@ public class TemplateResource {
         if (template == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
+        requireTestDataSet(templateId, testDataSetId);
         testDataSetService.deleteTestDataSet(testDataSetId);
         return Response.noContent().build();
     }
@@ -815,6 +834,7 @@ public class TemplateResource {
         if (template == null) {
             throw new WebApplicationException(Response.Status.NOT_FOUND);
         }
+        requireTestDataSet(templateId, testDataSetId);
         testDataSetService.saveExpectedPdf(testDataSetId, pdfContent);
         return Response.ok(Map.of(
             "message", "Expected PDF saved successfully",
@@ -827,6 +847,7 @@ public class TemplateResource {
     @Produces(MediaType.APPLICATION_OCTET_STREAM)
     public Response getExpectedPdf(@PathParam("templateId") UUID templateId,
                                    @PathParam("testDataSetId") UUID testDataSetId) {
+        requireTestDataSet(templateId, testDataSetId);
         var pdfOptional = testDataSetService.getExpectedPdf(testDataSetId);
         if (pdfOptional.isEmpty()) {
             throw new WebApplicationException("Expected PDF not found", Response.Status.NOT_FOUND);
@@ -1054,37 +1075,38 @@ public class TemplateResource {
         ).project(Integer.class).firstResult();
         int nextVersion = (maxVersionObj instanceof Integer mv ? mv : current.version) + 1;
 
-        Template draft = new Template();
-        draft.name = current.name;
-        draft.version = nextVersion;
-        draft.content = current.content;
-        draft.status = TemplateStatus.DRAFT;
-        draft.type = current.type;
-        draft.validFrom = LocalDateTime.now();
-        draft.ignoredPatterns = current.ignoredPatterns != null ? new java.util.ArrayList<>(current.ignoredPatterns) : new java.util.ArrayList<>();
-        draft.persist();
-        elasticsearchIndexService.indexAfterCommit(draft);
-
-        // Copy all TestDataSets (including expectedPdf) to the new draft
-        List<TestDataSet> existingTds = TestDataSet.list("template.id", current.id);
-        for (TestDataSet src : existingTds) {
-            TestDataSet copy = new TestDataSet();
-            copy.template = draft;
-            copy.name = src.name;
-            copy.testData = src.testData;
-            copy.expectedPdf = src.expectedPdf;
-            copy.pdfHash = src.pdfHash;
-            copy.notes = src.notes;
-            copy.persist();
-        }
+        Template draft = draftService.createDraft(current, current.content, nextVersion);
 
         return Response.status(Response.Status.CREATED)
             .entity(new TemplateSummary(draft.id, draft.name, draft.createdAt,
-                draft.status, false, draft.type, draft.version))
+                draft.status, draft.validationResult.isValid(), draft.type, draft.version))
             .build();
     }
 
     // ===== Helper =====
+
+    /** Fehlerantwort, deren Meldung beim Aufrufer ankommt. */
+    private static WebApplicationException error(Response.Status status, String message) {
+        return new WebApplicationException(Response.status(status)
+            .entity(Map.of("error", message))
+            .type(MediaType.APPLICATION_JSON)
+            .build());
+    }
+
+    private static void requireFile(FileUpload file) {
+        if (file == null) {
+            throw error(Response.Status.BAD_REQUEST, "File is required");
+        }
+    }
+
+    /** Ein Testdatensatz ist nur ueber seine eigene Vorlage erreichbar, sonst 404. */
+    private static TestDataSet requireTestDataSet(UUID templateId, UUID testDataSetId) {
+        TestDataSet tds = TestDataSet.findById(testDataSetId);
+        if (tds == null || !tds.template.id.equals(templateId)) {
+            throw new WebApplicationException(Response.Status.NOT_FOUND);
+        }
+        return tds;
+    }
 
     /** Kombiniert Template-weite und TestDataSet-eigene Ignore-Patterns. */
     private List<String> mergedIgnoredPatterns(Template template, TestDataSet tds) {

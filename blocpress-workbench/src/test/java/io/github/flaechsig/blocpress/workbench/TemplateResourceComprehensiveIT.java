@@ -272,6 +272,11 @@ class TemplateResourceComprehensiveIT {
         JsonNode uploadBody = MAPPER.readTree(uploadResp.body().asString());
         String templateId = uploadBody.get("id").asText();
 
+        // kopiert werden nur freigegebene und zurueckgezogene Vorlagen (US-0048 AC-9)
+        io.quarkus.narayana.jta.QuarkusTransaction.requiringNew().run(() ->
+                io.github.flaechsig.blocpress.workbench.entity.Template.<io.github.flaechsig.blocpress.workbench.entity.Template>findById(
+                        java.util.UUID.fromString(templateId)).status = io.github.flaechsig.blocpress.workbench.entity.TemplateStatus.APPROVED);
+
         // Duplicate with new name
         String duplicateJson = "{\"name\": \"dup-copy\"}";
         Response dupResp = RestAssured.given()

@@ -1690,52 +1690,16 @@ export class BpWorkbench extends LitElement {
         return icons[status] || '•';
     }
 
+    /** Kennzeichnung genau der faelligen Vorlagen; die Workbench kennt den eingestellten Vorlauf. */
     _getComplianceBadge(template) {
-        if (template.status !== 'APPROVED' || !template.validUntil) return '';
-        const now = new Date();
-        const until = new Date(template.validUntil);
-        if (until <= now) {
-            return html`<span style="background:#d32f2f; color:#fff; border-radius:3px; padding:2px 6px; font-size:11px; margin-left:6px;">Abgelaufen</span>`;
-        }
-        const diffDays = Math.ceil((until - now) / (1000 * 60 * 60 * 24));
-        if (diffDays <= 60) {
-            return html`<span style="background:#f57c00; color:#fff; border-radius:3px; padding:2px 6px; font-size:11px; margin-left:6px;">Läuft ab ${until.toLocaleDateString('de-DE')}</span>`;
-        }
-        return '';
-    }
-
-    _renderTemplateCard(template) {
-        const statusColor = this._getStatusColor(template.status);
-        const actions = this._getTemplateActions(template);
-
-        return html`
-            <div class="template-card">
-                <div class="card-header">
-                    <h3 style="color: ${statusColor};">
-                        ${this._getStatusIcon(template.status)} ${template.name}
-                    </h3>
-                    <span class="status-badge-card" style="background: ${statusColor};">
-                        ${template.status}
-                    </span>
-                </div>
-
-                <div class="card-meta">
-                    <span>Erstellt: ${new Date(template.createdAt).toLocaleDateString('de-DE')}</span>
-                    <span>${template.isValid ? '✓ Valid' : '✗ Invalid'}</span>
-                    ${this._getComplianceBadge(template)}
-                </div>
-
-                <div class="card-actions">
-                    ${actions.map(action => html`
-                        <button
-                            class="action-btn ${action.style}"
-                            @click=${action.handler}>
-                            ${action.label}
-                        </button>
-                    `)}
-                </div>
-            </div>
-        `;
+        const due = template && this._dueForReview.find(d => d.id === template.id);
+        if (!due) return '';
+        const until = new Date(due.validUntil);
+        const expired = until <= new Date();
+        return html`<span class="compliance-badge"
+            style="background:${expired ? '#d32f2f' : '#f57c00'}; color:#fff; border-radius:3px; padding:2px 6px; font-size:11px; margin-left:6px;">
+            ${expired ? 'Abgelaufen' : `Läuft ab ${until.toLocaleDateString('de-DE')}`}
+        </span>`;
     }
 
     _renderTemplateGroup(group) {
@@ -1762,6 +1726,7 @@ export class BpWorkbench extends LitElement {
                 <div class="card-meta">
                     <span>Erstellt: ${new Date(primary.createdAt).toLocaleDateString('de-DE')}</span>
                     <span>${primary.isValid ? '✓ Valid' : '✗ Invalid'}</span>
+                    ${this._getComplianceBadge(approved)}
                 </div>
 
                 <div class="card-actions">
@@ -3532,10 +3497,11 @@ export class BpWorkbench extends LitElement {
 
         this._submitting = true;
         this._error = '';
+        const id = this._templateDetails.id;
 
         try {
             const response = await fetch(
-                `${this._getApiBase()}/api/workbench/templates/${this._templateDetails.id}/submit`,
+                `${this._getApiBase()}/api/workbench/templates/${id}/submit`,
                 { method: 'POST' }
             );
 
@@ -3549,7 +3515,7 @@ export class BpWorkbench extends LitElement {
             await this._loadTemplates();
 
             // Re-select template to update status
-            const updated = this._templates.find(t => t.id === this._templateDetails.id);
+            const updated = this._templates.find(t => t.id === id);
             if (updated) {
                 this._selectedTemplate = updated;
             }
