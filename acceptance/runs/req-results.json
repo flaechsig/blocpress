@@ -8,6 +8,13 @@
       "execution": "manual"
     },
     {
+      "story": "US-0002",
+      "result": "passed",
+      "test": "Review in deskspine: acceptance/protocols/2027-01-01-acceptance-US-0002.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
       "story": "US-0037",
       "result": "passed",
       "test": "Review in deskspine: acceptance/protocols/2027-01-01-acceptance-US-0037.md",
