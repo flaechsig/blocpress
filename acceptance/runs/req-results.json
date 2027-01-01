@@ -10,7 +10,7 @@
     {
       "story": "US-0002",
       "result": "passed",
-      "test": "Review in deskspine: acceptance/protocols/2027-01-01-acceptance-US-0002.md",
+      "test": "Review in deskspine: acceptance/protocols/2027-01-01-acceptance-US-0002-2.md",
       "level": "acceptance",
       "execution": "manual"
     },
