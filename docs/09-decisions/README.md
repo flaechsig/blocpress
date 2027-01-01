@@ -15,7 +15,7 @@ Architekturentscheidungen (arc42 Kapitel 9): was entschieden wurde, warum und mi
 | [ADR-0008](ADR-0008.md) | Synchrones Rendern als Standard, asynchron als Option | angenommen |
 | [ADR-0009](ADR-0009.md) | Elasticsearch für die Suche | angenommen |
 | [ADR-0010](ADR-0010.md) | LibreOffice headless statt Cloud-Konverter | angenommen |
-| [ADR-0011](ADR-0011.md) | WebDAV für das Bearbeiten in LibreOffice | angenommen |
+| [ADR-0011](ADR-0011.md) | WebDAV für das Bearbeiten in LibreOffice | vorgeschlagen |
 | [ADR-0012](ADR-0012.md) | Job-Warteschlange in PostgreSQL mit SKIP LOCKED | angenommen |
 | [ADR-0013](ADR-0013.md) | REST-API von render API-first aus openapi.yml | angenommen |
 | [ADR-0014](ADR-0014.md) | Ausgeliefert wird als Quickstart-Image und für Kubernetes, nicht über docker-compose | angenommen |
