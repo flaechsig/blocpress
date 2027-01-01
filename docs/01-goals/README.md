@@ -46,7 +46,7 @@ Status: 🟡 in Arbeit
 | Story | Titel | Status |
 |---|---|---|
 | [US-0016](stories/US-0016.md) | Vorlage einreichen, freigeben oder ablehnen | ✅ verifiziert |
-| [US-0017](stories/US-0017.md) | Freigabe deployt automatisch nach Produktion | ✅ verifiziert |
+| [US-0017](stories/US-0017.md) | Freigabe deployt automatisch nach Produktion | 🟡 in Arbeit · Stufe: ohne Stufe |
 | [US-0018](stories/US-0018.md) | Änderungen per Regressionstest absichern | ✅ verifiziert |
 | [US-0019](stories/US-0019.md) | Vorlagen periodisch überprüfen (Compliance-Review) | ✅ verifiziert |
 | [US-0040](stories/US-0040.md) | Fällige Reviews aktiv melden | ⚪ offen |
