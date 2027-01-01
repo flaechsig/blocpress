@@ -21,11 +21,11 @@ Status: 🟡 in Arbeit
 
 | Story | Titel | Status |
 |---|---|---|
-| [US-0026](stories/US-0026.md) | Module als Docker-Images mit Healthcheck | ✅ verifiziert |
+| [US-0026](stories/US-0026.md) | Module als Docker-Images mit Healthcheck | 🏁 validiert |
 | [US-0027](stories/US-0027.md) | In Minuten ausprobieren (Quickstart) | ✅ verifiziert |
 | [US-0028](stories/US-0028.md) | Native Images für schnellen Start | ✅ verifiziert |
 | [US-0034](stories/US-0034.md) | render für die eigene Last richtig bemessen | ✅ verifiziert |
-| [US-0037](stories/US-0037.md) | Worker-Zahl aus dem CPU-Kontingent ableiten | ✅ verifiziert |
+| [US-0037](stories/US-0037.md) | Worker-Zahl aus dem CPU-Kontingent ableiten | 🏁 validiert |
 | [US-0039](stories/US-0039.md) | blocpress mit docker-compose vollständig starten | ⛔ abgelöst |
 | [US-0046](stories/US-0046.md) | Quickstart-Image betriebstauglich machen | ✅ verifiziert |
 | [US-0051](stories/US-0051.md) | blocpress in Kubernetes betreiben (Tutorial und Manifeste) | ✅ verifiziert |
@@ -62,7 +62,7 @@ Status: ✅ verifiziert
 | Story | Titel | Status |
 |---|---|---|
 | [US-0008](stories/US-0008.md) | Produktion nur aus freigegebenen Vorlagen | ✅ verifiziert |
-| [US-0052](stories/US-0052.md) | Dienste legen ihr Datenbankschema selbst an | ✅ verifiziert |
+| [US-0052](stories/US-0052.md) | Dienste legen ihr Datenbankschema selbst an | 🏁 validiert |
 | [US-0061](stories/US-0061.md) | Ein Name, eine Zeitachse | ✅ verifiziert |
 
 ## [E-RELEASE](epics/E-RELEASE.md) — Build-, Test- und Release-Automatisierung
@@ -71,11 +71,11 @@ Status: ✅ verifiziert
 
 | Story | Titel | Status |
 |---|---|---|
-| [US-0029](stories/US-0029.md) | Jeder Push wird gebaut und getestet | ✅ verifiziert |
+| [US-0029](stories/US-0029.md) | Jeder Push wird gebaut und getestet | 🏁 validiert |
 | [US-0030](stories/US-0030.md) | Release mit einem Befehl | ✅ verifiziert |
 | [US-0031](stories/US-0031.md) | Zusammenspiel der Module Ende-zu-Ende prüfen | ✅ verifiziert |
 | [US-0047](stories/US-0047.md) | Release-Reihenfolge und Veröffentlichung absichern | ✅ verifiziert |
-| [US-0049](stories/US-0049.md) | Ungenutzten Code und Dateien entfernen | ✅ verifiziert |
+| [US-0049](stories/US-0049.md) | Ungenutzten Code und Dateien entfernen | 🏁 validiert |
 
 ## [E-RENDER-SERVICE](epics/E-RENDER-SERVICE.md) — Render-Service (REST-API, Auth, Jobs)
 
@@ -90,8 +90,8 @@ Status: 🟡 in Arbeit
 | [US-0038](stories/US-0038.md) | Fehlerpfade und Dashboard von render testen | ⚪ offen |
 | [US-0041](stories/US-0041.md) | Abgelaufene und ausgemusterte Vorlagen sofort sperren | ✅ verifiziert |
 | [US-0045](stories/US-0045.md) | Asynchrone Aufträge und Dashboard robust machen | ⚪ offen |
-| [US-0065](stories/US-0065.md) | render ohne Datenbank als Engine betreiben | ✅ verifiziert |
-| [US-0072](stories/US-0072.md) | Warme LibreOffice-Instanzen in render | ✅ verifiziert |
+| [US-0065](stories/US-0065.md) | render ohne Datenbank als Engine betreiben | 🏁 validiert |
+| [US-0072](stories/US-0072.md) | Warme LibreOffice-Instanzen in render | 🏁 validiert |
 | [US-0073](stories/US-0073.md) | REST-API von render aus openapi.yml | ⚪ offen |
 
 ## [E-RENDERING](epics/E-RENDERING.md) — Render-Pipeline (Vorlage + Daten → Dokument)
@@ -106,7 +106,7 @@ Status: 🟡 in Arbeit
 | [US-0033](stories/US-0033.md) | Zahlen und Daten im Sprachformat der Vorlage | ✅ verifiziert |
 | [US-0035](stories/US-0035.md) | Platzhalter in Kopf- und Fußzeilen | ✅ verifiziert |
 | [US-0036](stories/US-0036.md) | Word-Vorlagen (DOCX) als Quelle | ⚪ offen |
-| [US-0071](stories/US-0071.md) | Große Tabellen in linearer Zeit mischen | ✅ verifiziert |
+| [US-0071](stories/US-0071.md) | Große Tabellen in linearer Zeit mischen | 🏁 validiert |
 
 ## [E-SECURITY](epics/E-SECURITY.md) — Sicherheit
 
@@ -115,13 +115,13 @@ Status: 🟡 in Arbeit
 | Story | Titel | Status |
 |---|---|---|
 | [US-0054](stories/US-0054.md) | Vorlagen-Import in render nur authentifiziert annehmen | ⛔ abgelöst |
-| [US-0055](stories/US-0055.md) | CORS in Workbench und render auf bekannte Origins beschränken | ✅ verifiziert |
-| [US-0056](stories/US-0056.md) | Quarkus-Plattform auf einen Stand ohne bekannte Lücken heben | ✅ verifiziert |
-| [US-0057](stories/US-0057.md) | Quickstart ohne öffentlich bekannten JWT-Schlüssel | ✅ verifiziert |
-| [US-0058](stories/US-0058.md) | Container ohne root-Rechte betreiben | ✅ verifiziert |
-| [US-0059](stories/US-0059.md) | Actions im Release-Workflow auf Commit-SHA pinnen | ✅ verifiziert |
+| [US-0055](stories/US-0055.md) | CORS in Workbench und render auf bekannte Origins beschränken | 🏁 validiert |
+| [US-0056](stories/US-0056.md) | Quarkus-Plattform auf einen Stand ohne bekannte Lücken heben | 🏁 validiert |
+| [US-0057](stories/US-0057.md) | Quickstart ohne öffentlich bekannten JWT-Schlüssel | 🏁 validiert |
+| [US-0058](stories/US-0058.md) | Container ohne root-Rechte betreiben | 🏁 validiert |
+| [US-0059](stories/US-0059.md) | Actions im Release-Workflow auf Commit-SHA pinnen | 🏁 validiert |
 | [US-0060](stories/US-0060.md) | Bausteine nur aus der eigenen Bibliothek | ✅ verifiziert |
-| [US-0064](stories/US-0064.md) | Security-Header in Workbench, Studio und render | ✅ verifiziert |
+| [US-0064](stories/US-0064.md) | Security-Header in Workbench, Studio und render | 🏁 validiert |
 | [US-0066](stories/US-0066.md) | Engine nur mit API-Schlüssel | ⛔ abgelöst |
 | [US-0067](stories/US-0067.md) | Voller Modus nur mit gültigem Token | ⚪ offen |
 | [US-0074](stories/US-0074.md) | Engine nur für benannte Clients oder mit Issuer | ⚪ offen |
