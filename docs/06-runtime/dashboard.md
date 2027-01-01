@@ -101,8 +101,6 @@ arc42.adoc:1174-1220 legacy (git history))_
 
 **Auffälligkeiten im Code.**
 
-- `duplicate` übernimmt den Typ nicht: Die Kopie eines Bausteins wird als `TEMPLATE`
-  gespeichert. Die Namensprüfung und die Versionssuche beachten den Typ ebenfalls nicht.
 - `duplicate` prüft den Status der Quelle nicht; dass nur `APPROVED` und `RETIRED` kopiert
   werden, regelt allein die Oberfläche. Fehlt `name` im Aufruf, bricht der Endpunkt mit einer
   unbehandelten Ausnahme ab.
