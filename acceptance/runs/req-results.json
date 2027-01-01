@@ -1,0 +1,11 @@
+{
+  "results": [
+    {
+      "story": "US-0037",
+      "result": "passed",
+      "test": "Review in deskspine: acceptance/protocols/2027-01-01-acceptance-US-0037.md",
+      "level": "acceptance",
+      "execution": "manual"
+    }
+  ]
+}
