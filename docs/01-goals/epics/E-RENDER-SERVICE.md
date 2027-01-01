@@ -50,4 +50,5 @@ Lastverhalten (Großdokumente, Batch-Läufe) in ein gemeinsames Thema.
 | [REQ-0106](../requirements/REQ-0106.md) | Every REST resource of the render service shall implement the interface generated from its OpenAPI description, so that the build fails when code and description disagree. | vorgeschlagen |
 | [REQ-0107](../requirements/REQ-0107.md) | WHEN a client sends a JSON request with an inline template to POST /api/render/template/json, the render service shall render the document. | vorgeschlagen |
 | [REQ-0108](../requirements/REQ-0108.md) | IF a client sends a request that is not multipart/form-data to POST /api/render/template, THEN the render service shall reject it with HTTP 415. | vorgeschlagen |
+| [REQ-0114](../requirements/REQ-0114.md) | WHEN the dashboard lists render jobs, the render service shall read from the database only the jobs of the requested page and none of their result data. | vorgeschlagen |
 <!-- /generated -->

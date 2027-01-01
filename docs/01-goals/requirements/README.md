@@ -118,4 +118,5 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0111](REQ-0111.md) | Zeitkonstanter Vergleich der Geheimnisse | [US-0074](../stories/US-0074.md) | vorgeschlagen |
 | [REQ-0112](REQ-0112.md) | Client-Name als Subjekt | [US-0074](../stories/US-0074.md) | vorgeschlagen |
 | [REQ-0113](REQ-0113.md) | Hilfsbefehl für Clients | [US-0074](../stories/US-0074.md) | vorgeschlagen |
+| [REQ-0114](REQ-0114.md) | Auftragsliste lädt nur die angefragte Seite | [US-0045](../stories/US-0045.md) | vorgeschlagen |
 <!-- /generated -->
