@@ -6,3 +6,4 @@
 |---|---|---|---|
 | [REQ-0025](01-goals/requirements/REQ-0025.md) | WHEN the same template version is rendered again with identical JSON data, output format and default locale, the render engine shall produce a document with identical content. | umgesetzt | — |
 | [REQ-0026](01-goals/requirements/REQ-0026.md) | IF an uploaded template cannot be read as ODT, contains a user field name that does not follow dot notation, or contains a condition with a syntax error, THEN the workbench shall return a validation message that names the affected field or condition and the kind of error. | umgesetzt | — |
+| [REQ-0114](01-goals/requirements/REQ-0114.md) | WHEN the dashboard lists render jobs, the render service shall read from the database only the jobs of the requested page and none of their result data. | vorgeschlagen | — |
