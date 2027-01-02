@@ -46,7 +46,7 @@ Status: 🟡 in Arbeit
 | Story | Titel | Status |
 |---|---|---|
 | [US-0016](stories/US-0016.md) | Vorlage einreichen, freigeben oder ablehnen | ✅ verifiziert |
-| [US-0017](stories/US-0017.md) | Freigabe deployt automatisch nach Produktion | 🟡 in Arbeit · Stufe: ohne Stufe |
+| [US-0017](stories/US-0017.md) | Freigabe deployt automatisch nach Produktion | 🟡 in Arbeit · Stufe: ohne Test, ohne Stufe 4/6 |
 | [US-0018](stories/US-0018.md) | Änderungen per Regressionstest absichern | ✅ verifiziert |
 | [US-0019](stories/US-0019.md) | Vorlagen periodisch überprüfen (Compliance-Review) | 🏁 validiert |
 | [US-0040](stories/US-0040.md) | Fällige Reviews aktiv melden | ⚪ offen |
@@ -87,9 +87,9 @@ Status: 🟡 in Arbeit
 | [US-0005](stories/US-0005.md) | Freigegebene Vorlage per Name rendern (versioniert) | ✅ verifiziert |
 | [US-0006](stories/US-0006.md) | Asynchron rendern über eine Job-Queue | ✅ verifiziert |
 | [US-0007](stories/US-0007.md) | Render-API optional per JWT absichern | ⛔ abgelöst |
-| [US-0038](stories/US-0038.md) | Fehlerpfade und Dashboard von render testen | ⚪ offen |
+| [US-0038](stories/US-0038.md) | Fehlerpfade und Dashboard von render testen | ⚪ offen · Stufe: ohne Test |
 | [US-0041](stories/US-0041.md) | Abgelaufene und ausgemusterte Vorlagen sofort sperren | 🏁 validiert |
-| [US-0045](stories/US-0045.md) | Asynchrone Aufträge und Dashboard robust machen | ⚪ offen |
+| [US-0045](stories/US-0045.md) | Asynchrone Aufträge und Dashboard robust machen | ⚪ offen · Stufe: ohne Test |
 | [US-0065](stories/US-0065.md) | render ohne Datenbank als Engine betreiben | 🏁 validiert |
 | [US-0072](stories/US-0072.md) | Warme LibreOffice-Instanzen in render | 🏁 validiert |
 | [US-0073](stories/US-0073.md) | REST-API von render aus openapi.yml | ⚪ offen |
